@@ -1,0 +1,188 @@
+@import "/src/styles/extend.scss";
+
+header.nav-topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+
+    position: relative;
+    z-index: $z-index-sidebar;
+    width: 100%;
+    max-width: 1320px;
+    min-height: 68px;
+    margin: 0 auto;
+    padding: 8px 14px;
+
+    background: var(--glass-background-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(18px) saturate(140%);
+
+    @include media-breakpoint-down($max-breakpoint-for-tabbed-interface) {
+        display: none;
+    }
+
+    // The shared profile card, laid out horizontally for the bar.
+    div.nav-profile-card {
+        --avatar-size: 44px;
+        --border-size: 2px;
+        --status-color: #22c55e;
+
+        flex-direction: row;
+        flex-shrink: 0;
+        gap: 12px;
+        margin: 0;
+        border: 0;
+
+        &-avatar {
+            border: var(--border-size) solid var(--theme-card-background);
+            border-radius: 50%;
+            box-shadow: 0 0 0 1.5px var(--theme-primary);
+        }
+
+        &-status-circle {
+            top: 33px;
+            left: 33px;
+
+            div.status-circle-body {
+                width: 11px;
+                height: 11px;
+                background-color: var(--status-color);
+                box-shadow: 0 0 0 2px var(--theme-card-background);
+            }
+
+            div.status-circle-pulse {
+                width: 23px;
+                height: 23px;
+                top: -6px;
+                left: -6px;
+                background-color: var(--status-color);
+                animation-duration: 2.4s;
+            }
+        }
+
+        &-info {
+            margin: 0;
+            min-width: 158px;
+        }
+
+        h1.nav-profile-card-name {
+            justify-content: flex-start;
+            margin: 0 0 1px;
+            font-size: 1.05rem!important;
+            font-weight: 700;
+            line-height: 1.3rem!important;
+            letter-spacing: -0.01em;
+            text-align: left;
+        }
+
+        div.nav-profile-card-role {
+            justify-content: flex-start;
+            min-height: 17px;
+            font-size: 0.78rem;
+            font-weight: 500;
+        }
+
+        button.audio-button {
+            font-size: 0.8rem;
+            opacity: 0.45;
+            transition: 0.2s opacity ease-out;
+
+            &:hover {
+                opacity: 1;
+            }
+        }
+
+        @include media-breakpoint-down(lg) {
+            &-info {
+                display: none;
+            }
+        }
+    }
+
+    // The bar touches the top of the screen, so its static tooltips open downward.
+    div.nav-profile-card div.status-circle-tooltip,
+    div.nav-profile-card div.audio-button-tooltip {
+        &::before {
+            top: auto;
+            bottom: calc(100% + 1px);
+            border-color: transparent transparent var(--theme-standard-borders-accent-2) transparent;
+        }
+    }
+
+    div.nav-profile-card div.status-circle-tooltip {
+        transform: translate(calc(-50% + 6px), 22px);
+    }
+
+    div.nav-profile-card div.audio-button-tooltip {
+        transform: translate(calc(-50% + 0.6rem), 3.1rem);
+    }
+
+    div.nav-tools {
+        flex-shrink: 0;
+        width: auto;
+        gap: 4px;
+        padding: 0;
+        border: 0;
+    }
+
+    div.nav-tools-item {
+        width: auto;
+        height: auto;
+    }
+}
+
+nav.nav-topbar-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 1;
+    gap: 2px;
+    min-width: 0;
+}
+
+a.nav-topbar-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+
+    color: var(--theme-secondary);
+    font-size: 0.84rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: 0.2s color ease-out, 0.2s background-color ease-out;
+
+    &:hover {
+        color: var(--theme-texts);
+        background-color: var(--theme-opacity-border-light);
+    }
+
+    // Must stay clickable targets for the magic cursor, but the label itself is not selectable.
+    span, i {
+        pointer-events: none;
+        user-select: none;
+    }
+}
+
+a.nav-topbar-link-active {
+    color: var(--theme-primary)!important;
+    background-color: var(--theme-glow-primary)!important;
+
+    &::after {
+        content: "";
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 3px;
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, var(--theme-primary), var(--theme-accent));
+    }
+}
