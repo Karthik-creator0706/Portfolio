@@ -308,6 +308,44 @@
                             ]
                         }
                     }
+                },
+                {
+                    "id": 11,
+                    "categoryId": "category_web",
+                    "img": "images/pictures/project-mobstore-logo.webp",
+                    "faIcon": "",
+                    "faIconColors": {
+                        "bg": "",
+                        "fill": ""
+                    },
+                    "preview": {
+                        "links": [
+                            {
+                                "href": "https://mob-store-mobilepurchasingwebpage.vercel.app/",
+                                "tooltipString": "open_website",
+                                "faIcon": "fa-solid fa-link"
+                            }
+                        ],
+                        "screenshots": [
+                            "images/pictures/project-mobstore-1.webp",
+                            "images/pictures/project-mobstore-2.webp",
+                            "images/pictures/project-mobstore-3.webp",
+                            "images/pictures/project-mobstore-4.webp"
+                        ],
+                        "screenshotsAspectRatio": "16:9",
+                        "youtubeVideo": ""
+                    },
+                    "locales": {
+                        "en": {
+                            "title": "Mob Store",
+                            "text": "An online phone store built with <b>React</b> and <b>Redux Toolkit</b>, with 79 phones from 11 brands plus accessories. Shoppers can <b>filter, search and compare phones</b>, then order and track delivery.",
+                            "tags": [
+                                "React.js",
+                                "E-commerce",
+                                "Smartphones"
+                            ]
+                        }
+                    }
                 }
             ]
         }
