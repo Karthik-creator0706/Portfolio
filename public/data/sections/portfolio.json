@@ -17,8 +17,8 @@
                 "en": {
                     "category_all": "All",
                     "category_web": "Web Applications",
-                    "category_fullstack": "Full Stack Applications",
-                    "category_client": "Client's Works"
+                    "category_fullstack": "Full-Stack Applications",
+                    "category_client": "Client Works"
                 }
             },
             "settings": {
