@@ -16,16 +16,16 @@
             "locales": {
                 "en": {
                     "category_all": "All",
-                    "category_apps": "Apps",
-                    "category_web": "Web",
-                    "category_utilities": "Utilities"
+                    "category_web": "Web Applications",
+                    "category_fullstack": "Full Stack Applications",
+                    "category_client": "Client's Works"
                 }
             },
             "settings": {
                 "categorize_by": [
-                    "category_apps",
                     "category_web",
-                    "category_utilities"
+                    "category_fullstack",
+                    "category_client"
                 ],
                 "order_items_by": "id",
                 "order_items_sort": "asc"
@@ -33,7 +33,7 @@
             "items": [
                 {
                     "id": 1,
-                    "categoryId": "category_utilities",
+                    "categoryId": "category_fullstack",
                     "img": "images/pictures/portfolio-project-logo-3.webp",
                     "faIcon": "",
                     "faIconColors": {
@@ -77,7 +77,7 @@
                 },
                 {
                     "id": 2,
-                    "categoryId": "category_apps",
+                    "categoryId": "category_fullstack",
                     "img": "images/pictures/portfolio-project-logo-7.webp",
                     "faIcon": "",
                     "faIconColors": {
@@ -122,7 +122,7 @@
                 },
                 {
                     "id": 3,
-                    "categoryId": "category_apps",
+                    "categoryId": "category_fullstack",
                     "img": "images/pictures/portfolio-project-logo-6.webp",
                     "faIcon": "",
                     "faIconColors": {
@@ -166,7 +166,7 @@
                 },
                 {
                     "id": 5,
-                    "categoryId": "category_apps",
+                    "categoryId": "category_fullstack",
                     "img": "images/pictures/portfolio-project-logo-2.webp",
                     "faIcon": "",
                     "faIconColors": {
@@ -204,7 +204,7 @@
                 },
                 {
                     "id": 8,
-                    "categoryId": "category_utilities",
+                    "categoryId": "category_fullstack",
                     "img": "images/pictures/portfolio-project-logo-4.webp",
                     "faIcon": "",
                     "faIconColors": {
@@ -231,7 +231,7 @@
                 },
                 {
                     "id": 9,
-                    "categoryId": "category_apps",
+                    "categoryId": "category_fullstack",
                     "img": "",
                     "faIcon": "fa-solid fa-truck-fast",
                     "faIconColors": {
