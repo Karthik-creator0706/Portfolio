@@ -53,7 +53,7 @@ const _isWeakDevice = () => {
 
 const POSE_HERO = {x: 2.75, y: 0.05, z: 0, scale: 1.08}
 // On wide screens the About text leaves more room, so the stack sits a little further right.
-const POSE_HERO_WIDE = {x: 3.3, y: 0.05, z: 0, scale: 1.08}
+const POSE_HERO_WIDE = {x: 3.7, y: 0.05, z: 0, scale: 1.08}
 const HERO_WIDE_MIN_WIDTH = 1200
 const POSES_DESKTOP = [
     {x: 4.1, y: 1.0, z: -2.2, scale: 0.86},
