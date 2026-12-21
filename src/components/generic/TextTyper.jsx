@@ -2,9 +2,12 @@ import "./TextTyper.scss"
 import React, {useEffect, useRef, useState} from 'react'
 import {useUtils} from "/src/hooks/utils.js"
 import {useNavigation} from "/src/providers/NavigationProvider.jsx"
+import {useConstants} from "/src/hooks/constants.js"
 
 const CURSOR_BLINK_SECONDS = 0.2
 const MIN_STEP_SECONDS = 0.016
+const LOADING_CHECK_SECONDS = 0.15
+const MAX_LOADING_WAIT_SECONDS = 10
 
 /**
  * Types, shows and deletes each string in turn. Driven by timers that fire only when a character or the cursor
@@ -13,6 +16,7 @@ const MIN_STEP_SECONDS = 0.016
 function TextTyper({ strings, id, typingSpeed = 0.03, deletingSpeed = 0, displayTime = 2, className = "" }) {
     const utils = useUtils()
     const navigation = useNavigation()
+    const constants = useConstants()
 
     const [currentText, setCurrentText] = useState("")
     const [status, setStatus] = useState(TextTyper.Status.INITIALIZING)
@@ -36,6 +40,7 @@ function TextTyper({ strings, id, typingSpeed = 0.03, deletingSpeed = 0, display
         let shownFor = 0
         let cursor = false
         let timeoutId = null
+        let waitedForLoading = 0
 
         const _setStatus = (newStatus) => {
             currentStatus = newStatus
@@ -57,6 +62,14 @@ function TextTyper({ strings, id, typingSpeed = 0.03, deletingSpeed = 0, display
             if(isTransitioningRef.current) {
                 _setCursor(text.length > 0 ? !cursor : false)
                 _next(CURSOR_BLINK_SECONDS)
+                return
+            }
+
+            // Hold the first string until the preloader is gone, so visitors always see it typed from the start.
+            const isLoading = !document.body.classList.contains(constants.HTML_CLASSES.bodyAfterLoading)
+            if(isLoading && wordIndex === 0 && text.length === 0 && waitedForLoading < MAX_LOADING_WAIT_SECONDS) {
+                waitedForLoading += LOADING_CHECK_SECONDS
+                _next(LOADING_CHECK_SECONDS)
                 return
             }
 
