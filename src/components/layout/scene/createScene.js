@@ -56,7 +56,7 @@ const POSE_HERO = {x: 2.75, y: 0.05, z: 0, scale: 1.08}
 const POSE_HERO_WIDE = {x: 3.7, y: 0.05, z: 0, scale: 1.08}
 const HERO_WIDE_MIN_WIDTH = 1200
 // Screen pixels to push the About stack down. Converted to scene units from the camera's view height at the stack's depth.
-const HERO_DROP_PX = 20
+const HERO_DROP_PX = 30
 const CAMERA_FOV = 42
 const CAMERA_DISTANCE = 9.5
 const _heroPoseCache = {key: null, pose: null}
