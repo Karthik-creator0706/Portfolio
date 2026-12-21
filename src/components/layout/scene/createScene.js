@@ -55,6 +55,23 @@ const POSE_HERO = {x: 2.75, y: 0.05, z: 0, scale: 1.08}
 // On wide screens the About text leaves more room, so the stack sits a little further right.
 const POSE_HERO_WIDE = {x: 3.7, y: 0.05, z: 0, scale: 1.08}
 const HERO_WIDE_MIN_WIDTH = 1200
+// Screen pixels to push the About stack down. Converted to scene units from the camera's view height at the stack's depth.
+const HERO_DROP_PX = 10
+const CAMERA_FOV = 42
+const CAMERA_DISTANCE = 9.5
+const _heroPoseCache = {key: null, pose: null}
+
+const _getHeroPose = (width) => {
+    const base = width >= HERO_WIDE_MIN_WIDTH ? POSE_HERO_WIDE : POSE_HERO
+    const height = window.innerHeight || 1
+    const key = base === POSE_HERO_WIDE ? "wide-" + height : "normal-" + height
+    if(_heroPoseCache.key !== key) {
+        const viewHeight = 2 * CAMERA_DISTANCE * Math.tan(CAMERA_FOV * Math.PI / 360)
+        _heroPoseCache.key = key
+        _heroPoseCache.pose = {...base, y: base.y - HERO_DROP_PX * viewHeight / height}
+    }
+    return _heroPoseCache.pose
+}
 const POSES_DESKTOP = [
     {x: 4.1, y: 1.0, z: -2.2, scale: 0.86},
     {x: -4.1, y: -0.7, z: -2.6, scale: 0.86},
@@ -67,7 +84,7 @@ const POSE_MOBILE = {x: 0, y: 0.4, z: -4.5, scale: 0.8}
 const _getPose = (sectionIndex, width) => {
     const isMobile = width < MOBILE_WIDTH
     if(sectionIndex <= 0)
-        return isMobile ? POSE_MOBILE_HERO : (width >= HERO_WIDE_MIN_WIDTH ? POSE_HERO_WIDE : POSE_HERO)
+        return isMobile ? POSE_MOBILE_HERO : _getHeroPose(width)
     if(isMobile)
         return POSE_MOBILE
     return POSES_DESKTOP[(sectionIndex - 1) % POSES_DESKTOP.length]
@@ -83,8 +100,8 @@ export const createScene = (canvas, {animate = true} = {}) => {
     const scene = new THREE.Scene()
     scene.fog = new THREE.FogExp2(0x060a14, 0.055)
 
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100)
-    camera.position.set(0, 0.4, 9.5)
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100)
+    camera.position.set(0, 0.4, CAMERA_DISTANCE)
 
     const keyLight = new THREE.PointLight(0xffffff, 60, 30)
     keyLight.position.set(4, 5, 6)
