@@ -60,7 +60,14 @@ function ArticlePortfolioRing({ dataWrapper }) {
                     <div className={`article-portfolio-ring-panel`}
                          style={{"--angle": `${key / screenshots.length * 360}deg`}}
                          key={key}>
-                        <img src={utils.file.resolvePath(screenshot)}
+                        <img src={utils.file.resolvePath(ArticlePortfolioRing.getThumbnailPath(screenshot))}
+                             onError={e => {
+                                 // No thumbnail for this screenshot yet: fall back to the full image.
+                                 const fallback = utils.file.resolvePath(screenshot)
+                                 if(e.currentTarget.src !== new URL(fallback, window.location.href).href)
+                                     e.currentTarget.src = fallback
+                             }}
+                             decoding={`async`}
                              alt={``}
                              draggable={false}/>
                     </div>
@@ -73,6 +80,17 @@ function ArticlePortfolioRing({ dataWrapper }) {
 ArticlePortfolioRing.MIN_PANELS = 6
 ArticlePortfolioRing.MAX_PANELS = 12
 ArticlePortfolioRing.PANEL_SPACING = 1.12
+
+/**
+ * The ring shows screenshots at ~220px, so it uses small WebP thumbnails from images/pictures/thumbs/ (made at 2x
+ * the panel size). Full-size screenshots were decoded and kept on the GPU at up to 1600px each while spinning in 3D.
+ * @param {String} screenshot
+ * @return {String}
+ */
+ArticlePortfolioRing.getThumbnailPath = (screenshot) => {
+    const match = screenshot.match(/^(.*\/)([^/]+)\.(png|jpe?g|webp)$/i)
+    return match ? `${match[1]}thumbs/${match[2]}.webp` : screenshot
+}
 
 /**
  * @param {ArticleDataWrapper} dataWrapper
@@ -104,7 +122,7 @@ function ArticlePortfolioItems({ dataWrapper, selectedItemCategoryId }) {
                             className={`article-portfolio-items ${itemsPerRowClass}`}>
                 {filteredItems.map((itemWrapper, key) => (
                     <ArticlePortfolioItem itemWrapper={itemWrapper}
-                                          key={key}/>
+                                          key={itemWrapper.uniqueId}/>
                 ))}
             </Transitionable>
         )
@@ -114,7 +132,7 @@ function ArticlePortfolioItems({ dataWrapper, selectedItemCategoryId }) {
             <div className={`article-portfolio-items ${itemsPerRowClass} mb-3 mb-lg-2`}>
                 {filteredItems.map((itemWrapper, key) => (
                     <ArticlePortfolioItem itemWrapper={itemWrapper}
-                                          key={key}/>
+                                          key={itemWrapper.uniqueId}/>
                 ))}
             </div>
         )

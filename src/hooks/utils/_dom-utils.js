@@ -7,6 +7,17 @@ import {useConstants} from "/src/hooks/constants.js"
 
 const constants = useConstants()
 
+/**
+ * Images that are actually laid out on the page. Images inside hidden sections (display: none) are skipped:
+ * they lazy-load only when their section opens, so waiting for them would stall until a timeout.
+ * @param {String} imageClass
+ * @return {HTMLElement[]}
+ */
+const _getRenderedImages = (imageClass) => {
+    return Array.from(document.querySelectorAll(`.${imageClass}`))
+        .filter(img => img.getClientRects().length > 0)
+}
+
 export const _domUtils = {
     /**
      * @return {boolean}
@@ -21,8 +32,7 @@ export const _domUtils = {
      * @return {number}
      */
     getImageCount: (imageClass) => {
-        const imageElements = document.querySelectorAll(`.${imageClass}`)
-        return Array.from(imageElements).length
+        return _getRenderedImages(imageClass).length
     },
 
     /**
@@ -30,10 +40,10 @@ export const _domUtils = {
      * @return {number}
      */
     getImageLoadPercentage: (imageClass) => {
-        const imageElements = document.querySelectorAll(`.${imageClass}`)
+        const imageElements = _getRenderedImages(imageClass)
         const imageLoadProgress = { loaded: 0, total: 0 }
 
-        Array.from(imageElements).map(item => {
+        imageElements.forEach(item => {
             imageLoadProgress.total++
             if(item.classList.contains(imageClass + "-loaded") || item.classList.contains(imageClass + "-error"))
                 imageLoadProgress.loaded++

@@ -1,28 +1,29 @@
 import "./GestureAwareButton.scss"
-import React, {useEffect, useState} from 'react'
+import React, {useRef} from 'react'
 
-function GestureAwareButton({ children, className = "", onClick = null, tooltip = "", disabled = false, hrefToolTip = null }) {
-    const [isTouched, setIsTouched] = useState(false)
-    const [dispatchClickAt, setDispatchClickAt] = useState(0)
+const DOUBLE_DISPATCH_GUARD_MS = 150
 
-    useEffect(() => {
-        if(!dispatchClickAt)
-            return
-        onClick && onClick()
-    }, [dispatchClickAt])
+/**
+ * A link-styled button that handles taps and clicks without the browser's default navigation. The click
+ * handler is called in the same frame as the input (it used to wait for an extra re-render), and a tap and
+ * its emulated click within 150ms only count once.
+ */
+function GestureAwareButton({ children, className = "", onClick = null, tooltip = "", disabled = false, hrefToolTip = null, ariaLabel = null, active = false }) {
+    const isTouchedRef = useRef(false)
+    const lastDispatchAtRef = useRef(0)
 
-    const _onTouchStart = (e) => {
-        setIsTouched(true)
+    const _onTouchStart = () => {
+        isTouchedRef.current = true
     }
 
-    const _onTouchMove = (e) => {
-        setIsTouched(false)
+    const _onTouchMove = () => {
+        isTouchedRef.current = false
     }
 
-    const _onTouchEnd = (e) => {
-        if(isTouched)
+    const _onTouchEnd = () => {
+        if(isTouchedRef.current)
             _dispatchClick()
-        setIsTouched(false)
+        isTouchedRef.current = false
     }
 
     const _onClick = (e) => {
@@ -31,19 +32,32 @@ function GestureAwareButton({ children, className = "", onClick = null, tooltip 
         _dispatchClick()
     }
 
+    // Without an href an <a> isn't focusable, so keyboard users couldn't reach the nav. Enter/Space activate it.
+    const _onKeyDown = (e) => {
+        if(e.key !== "Enter" && e.key !== " ")
+            return
+        e.preventDefault()
+        _dispatchClick()
+    }
+
     const _dispatchClick = () => {
-        const now = new Date().getTime()
-        const timespan = now - dispatchClickAt
-        if(timespan > 150) {
-            setDispatchClickAt(now)
-        }
+        const now = Date.now()
+        if(now - lastDispatchAtRef.current <= DOUBLE_DISPATCH_GUARD_MS)
+            return
+
+        lastDispatchAtRef.current = now
+        onClick && onClick()
     }
 
     return (
         <a  className={`gesture-aware-button ${className}`}
             data-tooltip={tooltip}
-            type={`button`}
+            role={`button`}
+            tabIndex={0}
+            aria-label={ariaLabel || (tooltip ? String(tooltip).replace(/<[^>]*>/g, "") : undefined)}
+            aria-current={active ? "page" : undefined}
             href={hrefToolTip}
+            onKeyDown={_onKeyDown}
             onTouchStart={_onTouchStart}
             onTouchMove={_onTouchMove}
             onTouchEnd={_onTouchEnd}

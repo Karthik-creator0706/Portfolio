@@ -2,12 +2,16 @@
  * @author Karthik
  * @date 2026-09-01
  * @description This provider tracks the viewport size and scroll position, and provides utility functions to manage breakpoints and layout constraints.
+ * The scroll position is read live from the window instead of being kept in state: storing it in state re-rendered the
+ * whole app on every scroll event. Components that must react to scrolling subscribe with useWindowScroll().
  */
 
-import React, {createContext, useContext, useEffect, useState} from 'react'
+import React, {createContext, useContext, useEffect, useMemo, useState} from 'react'
 import {useUtils} from "/src/hooks/utils.js"
 import {useScheduler} from "/src/hooks/scheduler.js"
 import {useData} from "/src/providers/DataProvider.jsx"
+
+let cachedMobileBreakpoint = null
 
 function ViewportProvider({ children }) {
     const data = useData()
@@ -17,47 +21,40 @@ function ViewportProvider({ children }) {
     const bootstrapBreakpoints = utils.css.BREAKPOINTS
     const tag = "viewport-provider"
 
-    const [scrollX, setScrollX] = useState(0)
-    const [scrollY, setScrollY] = useState(0)
     const [innerWidth, setInnerWidth] = useState(window.innerWidth)
     const [innerHeight, setInnerHeight] = useState(window.innerHeight)
     const [didCreateListeners, setDidCreateListeners] = useState(false)
     const [clipboardText, setClipboardText] = useState(null)
 
     useEffect(() => {
-        _createListeners()
+        let resizeFrameId = null
+
+        const _applySize = () => {
+            resizeFrameId = null
+            setInnerWidth(window.innerWidth)
+            setInnerHeight(window.innerHeight)
+        }
+
+        // Coalesces the burst of resize events into a single update per frame.
+        const _onResize = () => {
+            if(resizeFrameId === null)
+                resizeFrameId = requestAnimationFrame(_applySize)
+        }
+
+        window.addEventListener('resize', _onResize, {passive: true})
+        _applySize()
+        setDidCreateListeners(true)
+
         if(utils.device.isTouchDevice() && utils.device.isAndroid())
              document.body.classList.add("body-android")
 
-        return () => _destroyListeners()
+        return () => {
+            window.removeEventListener('resize', _onResize)
+            cancelAnimationFrame(resizeFrameId)
+            scheduler.clearAllWithTag(tag)
+            setDidCreateListeners(false)
+        }
     }, [])
-
-    const _createListeners = () => {
-        window.addEventListener('scroll', _onScroll)
-        window.addEventListener('resize', _onResize)
-
-        _onScroll()
-        _onResize()
-        setDidCreateListeners(true)
-    }
-
-    const _destroyListeners = () => {
-        window.removeEventListener('scroll', _onScroll)
-        window.removeEventListener('resize', _onResize)
-
-        scheduler.clearAllWithTag(tag)
-        setDidCreateListeners(false)
-    }
-
-    const _onScroll = () => {
-        setScrollX(window.scrollX)
-        setScrollY(window.scrollY)
-    }
-
-    const _onResize = () => {
-        setInnerWidth(window.innerWidth)
-        setInnerHeight(window.innerHeight)
-    }
 
     const isBreakpoint = (breakpoint) => {
         return innerWidth >= bootstrapBreakpoints[breakpoint]
@@ -74,8 +71,10 @@ function ViewportProvider({ children }) {
     }
 
     const isMobileLayout = () => {
-        const mobileBreakpoint = utils.css.getRootSCSSVariable("--max-breakpoint-for-tabbed-interface")
-        return !isBreakpoint(mobileBreakpoint)
+        // The variable never changes at runtime; reading it forces a style recalculation, so do it only once.
+        if(!cachedMobileBreakpoint)
+            cachedMobileBreakpoint = utils.css.getRootSCSSVariable("--max-breakpoint-for-tabbed-interface")
+        return !isBreakpoint(cachedMobileBreakpoint)
     }
 
     const isDesktopLayout = () => {
@@ -136,23 +135,25 @@ function ViewportProvider({ children }) {
         return clipboardText === text
     }
 
-    return (
-        <ViewportContext.Provider value={{
-            scrollX,
-            scrollY,
-            innerWidth,
-            innerHeight,
+    const value = useMemo(() => ({
+        get scrollX() { return window.scrollX },
+        get scrollY() { return window.scrollY },
+        innerWidth,
+        innerHeight,
 
-            isBreakpoint,
-            getBreakpoint,
-            isMobileLayout,
-            isDesktopLayout,
-            getValueFromBreakpointHash,
-            getLayoutConstraints,
-            getCustomBreakpoint,
-            copyToClipboard,
-            isCopiedToClipboard
-        }}>
+        isBreakpoint,
+        getBreakpoint,
+        isMobileLayout,
+        isDesktopLayout,
+        getValueFromBreakpointHash,
+        getLayoutConstraints,
+        getCustomBreakpoint,
+        copyToClipboard,
+        isCopiedToClipboard
+    }), [innerWidth, innerHeight, clipboardText])
+
+    return (
+        <ViewportContext.Provider value={value}>
             {didCreateListeners && (
                 <>{children}</>
             )}
@@ -181,5 +182,34 @@ const ViewportContext = createContext(null)
  * }}
  */
 export const useViewport = () => useContext(ViewportContext)
+
+/**
+ * Calls the listener with window.scrollY at most once per frame while the window scrolls (and once on mount).
+ * The listener is passive, so it never delays scrolling.
+ * @param {Function} listener
+ * @param {Array} deps
+ */
+export const useWindowScroll = (listener, deps = []) => {
+    useEffect(() => {
+        let frameId = null
+        const _run = () => {
+            frameId = null
+            listener(window.scrollY)
+        }
+
+        const _onScroll = () => {
+            if(frameId === null)
+                frameId = requestAnimationFrame(_run)
+        }
+
+        window.addEventListener('scroll', _onScroll, {passive: true})
+        _run()
+
+        return () => {
+            window.removeEventListener('scroll', _onScroll)
+            cancelAnimationFrame(frameId)
+        }
+    }, deps)
+}
 
 export default ViewportProvider

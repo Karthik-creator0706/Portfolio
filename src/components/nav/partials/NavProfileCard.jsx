@@ -59,6 +59,7 @@ function NavProfileCard({ profile, expanded }) {
             <ImageView src={profilePictureUrl}
                        className={`nav-profile-card-avatar`}
                        hideSpinner={true}
+                       loading={`eager`}
                        alt={name}/>
 
             {statusCircleVisible && (

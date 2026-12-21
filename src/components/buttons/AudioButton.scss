@@ -6,6 +6,7 @@ div.audio-button-wrapper {
 }
 
 button.audio-button {
+    position: relative;
     background-color: transparent;
     border: 0;
     padding: 0;
@@ -18,6 +19,13 @@ button.audio-button {
 
     i {
         pointer-events: none;
+    }
+
+    // The icon is ~21x13px; this invisible area makes it easy to tap without changing the layout.
+    &::before {
+        content: "";
+        position: absolute;
+        inset: -12px -8px;
     }
 
     &:hover {

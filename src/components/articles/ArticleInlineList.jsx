@@ -39,8 +39,9 @@ function ArticleInlineListItems({ dataWrapper, selectedItemCategoryId}) {
         xxl: 5,
         xl: 4,
         md: 3,
-        sm: 2,
-        default: 2
+        // Phones show the items as a stacked list, so there is room for all three (GitHub was being dropped).
+        sm: 3,
+        default: 3
     })
 
     const filteredItems = dataWrapper.getOrderedItemsFilteredBy(selectedItemCategoryId)
@@ -55,7 +56,7 @@ function ArticleInlineListItems({ dataWrapper, selectedItemCategoryId}) {
         <ul className={`article-inline-list-items ${listClass}`}>
             {slicedItems.map((itemWrapper, key) => (
                 <ArticleInlineListItem itemWrapper={itemWrapper}
-                                       key={key}/>
+                                       key={itemWrapper.uniqueId}/>
             ))}
         </ul>
     )

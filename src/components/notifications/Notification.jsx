@@ -52,8 +52,10 @@ function Notification({ id, type, title, message, onDismiss }) {
                 </div>
 
                 <button className={`notification-close-button btn btn-link-default-inv text-4`}
+                        type={`button`}
+                        aria-label={`Close`}
                         onClick={onDismiss}>
-                    <i className={`fa-icon-no-select fa-solid fa-xmark`}/>
+                    <i className={`fa-icon-no-select fa-solid fa-xmark`} aria-hidden={true}/>
                 </button>
             </div>
 

@@ -33,13 +33,16 @@
                             "province": "Chennai",
                             "country": "India",
                             "institution": "Pumo Technovation",
-                            "text": "Trained as a [[Java Full Stack]] developer, working across the frontend and backend:",
+                            "text": "Completed intensive training in Java Full Stack Development, gaining practical knowledge of frontend technologies, backend development, database management, and software development fundamentals.",
                             "list": [
-                                "[[Frontend:]] HTML5, CSS3, Bootstrap, JavaScript, React",
-                                "[[Backend:]] Java, Spring Boot, MySQL"
+                                "[[Frontend:]] HTML5, CSS3, Bootstrap, Tailwind CSS, JavaScript, DOM Manipulation, React.js",
+                                "[[Backend:]] Java, Spring Boot, REST API Development",
+                                "[[Database:]] MySQL, MongoDB",
+                                "[[Core Concepts:]] Object-Oriented Programming (OOPS), Data Structures & Algorithms (DSA)",
+                                "[[Tools:]] Git, GitHub, Postman"
                             ],
                             "tags": [
-                                "HTML5", "CSS3", "Bootstrap", "Javascript", "React", "Java", "Spring Boot", "Mysql"
+                                "HTML5", "CSS3", "Bootstrap", "Tailwind CSS", "JavaScript", "DOM Manipulation", "React.js", "Java", "Spring Boot", "REST API", "MySQL", "MongoDB", "OOPS", "DSA", "Git", "GitHub", "Postman"
                             ]
                         }
                     }
@@ -57,13 +60,15 @@
                             "province": "Vanagaram, Chennai",
                             "country": "India",
                             "institution": "RSPM Infotech Private Limited",
-                            "text": "Working as a [[Junior Full Stack Developer]], building across the frontend and backend:",
+                            "text": "Developing modern web applications by building responsive frontend interfaces, robust backend services, RESTful APIs, and efficient database solutions.",
                             "list": [
-                                "[[Frontend:]] HTML5, CSS3, Tailwind CSS, JavaScript, TypeScript, React",
-                                "[[Backend:]] Node.js, Express.js, MSSQL"
+                                "[[Frontend:]] HTML5, CSS3, Bootstrap, Tailwind CSS, JavaScript, TypeScript, React.js",
+                                "[[Backend:]] Node.js, Express.js, REST API Development",
+                                "[[Database:]] Microsoft SQL Server (MSSQL), PostgreSQL",
+                                "[[Tools:]] Git, GitHub, Postman, Thunder Client"
                             ],
                             "tags": [
-                                "HTML5", "CSS3", "Tailwind", "Javascript", "Typescript", "React", "Node.js", "Express.js", "Mssql"
+                                "HTML5", "CSS3", "Bootstrap", "Tailwind CSS", "JavaScript", "TypeScript", "React.js", "Node.js", "Express.js", "REST API", "Microsoft SQL Server (MSSQL)", "PostgreSQL", "Git", "GitHub", "Postman", "Thunder Client"
                             ]
                         }
                     }

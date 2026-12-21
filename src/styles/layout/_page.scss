@@ -3,6 +3,14 @@
  * @description App general layout styles.
  */
 
+// Everything is sized in rem, so a slightly larger root size lets the layout grow on big monitors instead of
+// leaving a small column in a sea of empty space.
+html {
+    @media (min-width: 1900px) { font-size: 17px; }
+    @media (min-width: 2400px) { font-size: 19px; }
+    @media (min-width: 3200px) { font-size: 22px; }
+}
+
 body {
     overflow-x: hidden!important;
     touch-action: manipulation;

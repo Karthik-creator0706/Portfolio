@@ -20,7 +20,7 @@
             "name": "Karthikeyaan",
             "word": "Portfolio",
             "tagline": "<strong>Full Stack</strong> <em>Developer</em>",
-            "portraitUrl": "images/pictures/portrait-{theme}.jpg",
+            "portraitUrl": "images/pictures/portrait-{theme}.webp",
             "skipLabel": "Click or press any key to skip"
         }
     },

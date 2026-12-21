@@ -30,13 +30,19 @@
                     "locales": {
                         "en": {
                             "title": "{{Bachelor's}} in Artificial Intelligence and Data Science",
-                            "province": "Tamil Nadu",
+                            "province": "Coimbatore, Tamil Nadu",
                             "country": "India",
-                            "institution": "Anna University, Coimbatore",
-                            "text": "Earned a [[Bachelor's degree in Artificial Intelligence and Data Science]].",
-                            "list": [],
+                            "institution": "V.S.B College of Engineering Technical Campus",
+                            "text": "Earned a [[Bachelor's degree in Artificial Intelligence and Data Science]], building a foundation in programming, intelligent systems, data analysis, and emerging technologies.",
+                            "list": [
+                                "[[Artificial Intelligence:]] AI Fundamentals, Intelligent Systems, Knowledge Representation, Expert Systems, Search Algorithms, Reasoning Systems",
+                                "[[Machine Learning & Deep Learning:]] Supervised Learning, Unsupervised Learning, Reinforcement Learning, Neural Networks, CNN, RNN, Model Training, Model Evaluation",
+                                "[[Data Science & Analytics:]] Data Mining, Data Visualization, Data Preprocessing, Statistical Analysis, Exploratory Data Analysis, Predictive Analytics, Feature Engineering",
+                                "[[Computer Science & Programming:]] Python Programming, Data Structures & Algorithms, Object-Oriented Programming, DBMS, SQL, Operating Systems, Computer Networks",
+                                "[[Advanced Technologies:]] Natural Language Processing, Computer Vision, Big Data Analytics, Cloud Computing, Generative AI, Large Language Models, IoT"
+                            ],
                             "tags": [
-                                "Artificial Intelligence", "Data Science", "Machine Learning", "Deep Learning", "Big Data", "Cloud Computing", "LLM", "Python"
+                                "Artificial Intelligence", "Machine Learning & Deep Learning", "Data Science & Analytics", "Computer Science & Programming", "Embedded Systems & IoT", "Cloud Computing"
                             ]
                         }
                     }
@@ -50,14 +56,20 @@
                     "dateEnd": {"year": 2026, "month": 2},
                     "locales": {
                         "en": {
-                            "title": "{{Full Stack}} Development Course",
+                            "title": "{{Java Full Stack}} Development Course",
                             "province": "Chennai",
                             "country": "India",
                             "institution": "Pumo Technovation",
-                            "text": "Completed an 8-month intensive course in [[Full Stack Development]], covering frontend, backend and database technologies.",
-                            "list": [],
+                            "text": "Completed an intensive 8-month course in [[Java Full-Stack Development]], covering frontend development, backend development, database management, and core programming concepts.",
+                            "list": [
+                                "[[Frontend:]] HTML5, CSS3, Bootstrap, Tailwind CSS, JavaScript, DOM Manipulation, React.js",
+                                "[[Backend:]] Java, Spring Boot, REST API Development",
+                                "[[Database:]] MySQL, MongoDB",
+                                "[[Core Concepts:]] Object-Oriented Programming (OOPS), Data Structures & Algorithms (DSA)",
+                                "[[Tools:]] Git, GitHub, Postman"
+                            ],
                             "tags": [
-                                "HTML5", "CSS3", "Bootstrap", "Tailwind", "React", "Javascript", "Typescript", "Node.js", "Express.js", "Java", "Spring Boot", "Mysql", "Mssql", "Mongodb"
+                                "HTML5", "CSS3", "Bootstrap", "Tailwind CSS", "JavaScript", "DOM Manipulation", "React.js", "Java", "Spring Boot", "REST API", "MySQL", "MongoDB", "OOPS", "DSA", "Git", "GitHub", "Postman"
                             ]
                         }
                     }

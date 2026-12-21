@@ -9,7 +9,7 @@ header.nav-topbar {
     position: relative;
     z-index: $z-index-sidebar;
     width: 100%;
-    max-width: 1320px;
+    max-width: 82.5rem; // 1320px at the default size; grows with the root size on large screens
     min-height: 68px;
     margin: 0 auto;
     padding: 8px 14px;
@@ -18,7 +18,9 @@ header.nav-topbar {
     border: 1px solid var(--glass-border);
     border-radius: 18px;
     box-shadow: var(--glass-shadow);
-    backdrop-filter: blur(18px) saturate(140%);
+    // No backdrop-filter: the bar sits over the live 3D canvas, so the blur was recomputed every frame (~10% of an
+    // integrated GPU at idle). The bar is nearly opaque, so the blur was barely visible anyway.
+    backdrop-filter: none;
 
     @include media-breakpoint-down($max-breakpoint-for-tabbed-interface) {
         display: none;
@@ -141,6 +143,44 @@ nav.nav-topbar-links {
     flex-grow: 1;
     gap: 2px;
     min-width: 0;
+    position: relative;
+}
+
+// One highlight that glides to whichever link is active, instead of each link blinking its own background.
+span.nav-base-indicator {
+    position: absolute;
+    top: calc(50% - 19px);
+    left: 0;
+    z-index: 0;
+    height: 38px;
+    border-radius: 10px;
+    background-color: var(--theme-glow-primary);
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, width;
+    transition:
+        0.42s transform cubic-bezier(0.22, 1, 0.36, 1),
+        0.42s width cubic-bezier(0.22, 1, 0.36, 1),
+        0.2s opacity ease-out;
+
+    &::after {
+        content: "";
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 3px;
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, var(--theme-primary), var(--theme-accent));
+    }
+
+    &.nav-base-indicator-instant {
+        transition: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: 0.2s opacity ease-out;
+    }
 }
 
 a.nav-topbar-link {
@@ -157,11 +197,18 @@ a.nav-topbar-link {
     font-size: 0.84rem;
     font-weight: 500;
     white-space: nowrap;
-    transition: 0.2s color ease-out, 0.2s background-color ease-out;
+    z-index: 1;
+    transition: 0.25s color ease-out, 0.2s background-color ease-out, 0.15s transform ease-out;
 
     &:hover {
         color: var(--theme-texts);
         background-color: var(--theme-opacity-border-light);
+    }
+
+    // A quick press-in so the click registers instantly, before the section change starts.
+    &:active {
+        transform: scale(0.94);
+        transition-duration: 0.06s;
     }
 
     // Must stay clickable targets for the magic cursor, but the label itself is not selectable.
@@ -173,16 +220,9 @@ a.nav-topbar-link {
 
 a.nav-topbar-link-active {
     color: var(--theme-primary)!important;
-    background-color: var(--theme-glow-primary)!important;
 
-    &::after {
-        content: "";
-        position: absolute;
-        left: 12px;
-        right: 12px;
-        bottom: 3px;
-        height: 2px;
-        border-radius: 2px;
-        background: linear-gradient(90deg, var(--theme-primary), var(--theme-accent));
+    // The gliding indicator draws the pill; the hover tint would only fight with it.
+    &:hover {
+        background-color: transparent;
     }
 }

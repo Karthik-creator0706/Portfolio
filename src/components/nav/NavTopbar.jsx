@@ -19,6 +19,7 @@ function NavTopbar({ profile, links }) {
             <Nav links={links}
                  data={data}
                  tag={`nav-topbar`}
+                 withIndicator={true}
                  className={`nav-topbar-links`}
                  itemComponent={NavTopbarLink}/>
 
@@ -34,6 +35,7 @@ function NavTopbarLink({ link, active, data, onClick }) {
 
     return (
         <GestureAwareButton className={`nav-topbar-link ${activeClass}`}
+                            active={active}
                             hrefToolTip={link.href}
                             tooltip={data.showLabels ? null : link.label}
                             onClick={onClick}>

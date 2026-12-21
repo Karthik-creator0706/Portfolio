@@ -4,7 +4,7 @@
  * @description This provider is responsible for managing feedbacks, modals and UI interactions.
  */
 
-import React, {createContext, useContext, useEffect, useState} from 'react'
+import React, {createContext, lazy, Suspense, useContext, useEffect, useMemo, useState} from 'react'
 import {useUtils} from "/src/hooks/utils.js"
 import {useScheduler} from "/src/hooks/scheduler.js"
 import {useLanguage} from "/src/providers/LanguageProvider.jsx"
@@ -12,9 +12,14 @@ import {useViewport} from "/src/providers/ViewportProvider.jsx"
 import ActivitySpinner from "/src/components/loaders/ActivitySpinner.jsx"
 import MouseLayer from "/src/components/mouse/MouseLayer.jsx"
 import NotificationsLayer from "/src/components/notifications/NotificationsLayer.jsx"
-import YoutubeVideoModal from "/src/components/modals/YoutubeVideoModal.jsx"
 import ConfirmationWindowModal from "/src/components/modals/ConfirmationWindowModal.jsx"
-import GalleryModal from "/src/components/modals/GalleryModal.jsx"
+
+// The video and gallery modals (and swiper, which the gallery needs) aren't part of the first load. They are
+// fetched once the page is idle, so they are ready by the time a visitor opens one.
+const importYoutubeVideoModal = () => import("/src/components/modals/YoutubeVideoModal.jsx")
+const importGalleryModal = () => import("/src/components/modals/GalleryModal.jsx")
+const YoutubeVideoModal = lazy(importYoutubeVideoModal)
+const GalleryModal = lazy(importGalleryModal)
 
 function FeedbacksProvider({ children, canHaveAnimatedCursor }) {
     const scheduler = useScheduler()
@@ -30,6 +35,22 @@ function FeedbacksProvider({ children, canHaveAnimatedCursor }) {
     const [displayingYoutubeVideo, setDisplayingYoutubeVideo] = useState(null)
     const [displayingGallery, setDisplayingGallery] = useState(null)
     const [pendingConfirmation, setPendingConfirmation] = useState(null)
+
+    /** Prefetches the lazy modals at idle time so opening one never waits on the network. **/
+    useEffect(() => {
+        const _prefetch = () => {
+            importYoutubeVideoModal().catch(() => {})
+            importGalleryModal().catch(() => {})
+        }
+
+        if(window.requestIdleCallback) {
+            const handle = window.requestIdleCallback(_prefetch, {timeout: 6000})
+            return () => window.cancelIdleCallback(handle)
+        }
+
+        const timeoutId = setTimeout(_prefetch, 4000)
+        return () => clearTimeout(timeoutId)
+    }, [])
 
     /** @listens canHaveAnimatedCursor|viewport.innerWidth **/
     useEffect(() => {
@@ -134,8 +155,9 @@ function FeedbacksProvider({ children, canHaveAnimatedCursor }) {
         )
     }
 
-    return (
-        <FeedbacksContext.Provider value={{
+    // animatedCursorLocked is left out on purpose: it flips on every section change and no consumer reads it,
+    // so it should only re-render the cursor, not every link and section that uses this context.
+    const value = useMemo(() => ({
             setActivitySpinnerVisible,
             showActivitySpinnerFor,
             isShowingActivitySpinner,
@@ -157,7 +179,10 @@ function FeedbacksProvider({ children, canHaveAnimatedCursor }) {
 
             showConfirmationDialog,
             isBlockedByOverlay
-        }}>
+    }), [spinnerActivities, animatedCursorEnabled, animatedCursorActive, displayingNotification, displayingYoutubeVideo, displayingGallery, pendingConfirmation, language])
+
+    return (
+        <FeedbacksContext.Provider value={value}>
             <ActivitySpinner activities={spinnerActivities}
                              defaultMessage={language.getString("loading")}/>
 
@@ -168,14 +193,22 @@ function FeedbacksProvider({ children, canHaveAnimatedCursor }) {
             <NotificationsLayer target={displayingNotification}
                                 onNotificationDismissed={killNotification}/>
 
-            <YoutubeVideoModal target={displayingYoutubeVideo}
-                               onDismiss={closeYoutubeVideo}/>
+            {displayingYoutubeVideo && (
+                <Suspense fallback={null}>
+                    <YoutubeVideoModal target={displayingYoutubeVideo}
+                                       onDismiss={closeYoutubeVideo}/>
+                </Suspense>
+            )}
 
             <ConfirmationWindowModal target={pendingConfirmation}
                                      onDismiss={() => {setPendingConfirmation(null)}}/>
 
-            <GalleryModal target={displayingGallery}
-                          onDismiss={closeGallery}/>
+            {displayingGallery && (
+                <Suspense fallback={null}>
+                    <GalleryModal target={displayingGallery}
+                                  onDismiss={closeGallery}/>
+                </Suspense>
+            )}
 
             {children}
         </FeedbacksContext.Provider>

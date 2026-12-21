@@ -1,0 +1,47 @@
+/**
+ * Font Awesome's solid/regular/brands styles, minus the .ttf fallbacks.
+ * Every browser this site supports reads woff2, so the TTF copies (~700 KB) were only dead weight in the build.
+ * Mirrors @fortawesome/fontawesome-free/scss/{solid,regular,brands}.scss (v6).
+ */
+@import "@fortawesome/fontawesome-free/scss/functions";
+@import "@fortawesome/fontawesome-free/scss/variables";
+
+:root, :host {
+    --#{$fa-css-prefix}-style-family-classic: '#{ $fa-style-family }';
+    --#{$fa-css-prefix}-font-solid: normal 900 1em/1 '#{ $fa-style-family }';
+    --#{$fa-css-prefix}-font-regular: normal 400 1em/1 '#{ $fa-style-family }';
+    --#{$fa-css-prefix}-style-family-brands: 'Font Awesome 6 Brands';
+    --#{$fa-css-prefix}-font-brands: normal 400 1em/1 'Font Awesome 6 Brands';
+}
+
+@font-face {
+    font-family: 'Font Awesome 6 Free';
+    font-style: normal;
+    font-weight: 900;
+    font-display: $fa-font-display;
+    src: url('#{$fa-font-path}/fa-solid-900.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Font Awesome 6 Free';
+    font-style: normal;
+    font-weight: 400;
+    font-display: $fa-font-display;
+    src: url('#{$fa-font-path}/fa-regular-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Font Awesome 6 Brands';
+    font-style: normal;
+    font-weight: 400;
+    font-display: $fa-font-display;
+    src: url('#{$fa-font-path}/fa-brands-400.woff2') format('woff2');
+}
+
+.fas, .#{$fa-css-prefix}-solid { font-weight: 900; }
+.far, .#{$fa-css-prefix}-regular { font-weight: 400; }
+.fab, .#{$fa-css-prefix}-brands { font-weight: 400; }
+
+@each $name, $icon in $fa-brand-icons {
+    .#{$fa-css-prefix}-#{$name} { #{$fa-icon-property}: unquote("\"#{ $icon }\""); }
+}

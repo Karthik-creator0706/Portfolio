@@ -46,7 +46,7 @@ function ArticleTestimonialsItems({ dataWrapper, selectedItemCategoryId }) {
                    breakpoints={constants.SWIPER_BREAKPOINTS_FOR_THREE_SLIDES}>
             {filteredItems.map((itemWrapper, key) => (
                 <ArticleTestimonialsItem itemWrapper={itemWrapper}
-                                         key={key}/>
+                                         key={itemWrapper.uniqueId}/>
             ))}
         </Swipeable>
     )

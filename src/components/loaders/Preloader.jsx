@@ -17,6 +17,7 @@ const PreloaderState = {
     HIDDEN:             { id: 6, key: "hidden" },
 }
 
+
 function Preloader({ children, preloaderSettings }) {
     const scheduler = useScheduler()
     const utils = useUtils()
@@ -34,7 +35,7 @@ function Preloader({ children, preloaderSettings }) {
     const [didFinishIntro, setDidFinishIntro] = useState(!introEnabled)
 
     const tag = "Preloader"
-    const minDisplayTime = 1000
+    const minDisplayTime = 600
     const shouldShowPreloaderWindow = state.id > PreloaderState.NONE.id && state.id < PreloaderState.HIDDEN.id
     const shouldShowContent = state.id >= PreloaderState.SHOWN.id
     const shouldShowContentElements = state.id >= PreloaderState.SHOWING.id
@@ -72,7 +73,7 @@ function Preloader({ children, preloaderSettings }) {
         scheduler.clearAllWithTag(tag)
         scheduler.schedule(() => {
             setState(PreloaderState.SHOWN)
-        }, 1000, tag)
+        }, 600, tag)
     }, [state === PreloaderState.SHOWING])
 
     /**
@@ -104,9 +105,11 @@ function Preloader({ children, preloaderSettings }) {
             const imageCount = utils.dom.getImageCount(constants.HTML_CLASSES.imageView)
             const imageLoadPercentage = utils.dom.getImageLoadPercentage(constants.HTML_CLASSES.imageView)
 
-            const didLoadAllImages = imageLoadPercentage >= 100 && imageCount > 0 && timePassed >= 0.5
-            const noImagesFound = timePassed >= 4 && imageCount === 0
-            const didLoadEnoughTime = timePassed >= 5
+            // Hide as soon as the visible images are in. The fallbacks only cover a slow network or a page with no
+            // images; they used to be 4-5s, which the visitor sat through after the intro had already finished.
+            const didLoadAllImages = imageLoadPercentage >= 100 && imageCount > 0 && timePassed >= 0.2
+            const noImagesFound = timePassed >= 0.5 && imageCount === 0
+            const didLoadEnoughTime = timePassed >= 2
 
             if(didLoadAllImages || noImagesFound || didLoadEnoughTime) {
                 setState(PreloaderState.HIDING)
@@ -234,10 +237,21 @@ function PreloaderWindowInfo({ title, subtitle, logoOffset, hidden, setDidLoadLo
     }
 
     useEffect(() => {
-        window.addEventListener('resize', _onResize)
+        // At most one measurement per frame: resize fires many times a second while a window is dragged.
+        let frameId = null
+        const _onResizeThrottled = () => {
+            if(frameId === null)
+                frameId = requestAnimationFrame(() => {
+                    frameId = null
+                    _onResize()
+                })
+        }
+
+        window.addEventListener('resize', _onResizeThrottled, {passive: true})
         _onResize()
         return () => {
-            window.removeEventListener('resize', _onResize)
+            window.removeEventListener('resize', _onResizeThrottled)
+            cancelAnimationFrame(frameId)
         }
     }, [])
 

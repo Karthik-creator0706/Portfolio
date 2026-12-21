@@ -65,10 +65,13 @@ function DataProvider({ children, settings }) {
     }, [status === DataProviderStatus.STATUS_LOADED])
 
     const _loadData = async () => {
-        const jStrings = await utils.file.loadJSON("/data/strings.json")
-        const jProfile = await utils.file.loadJSON("/data/profile.json")
-        const jCategories = await utils.file.loadJSON("/data/categories.json")
-        const jSections = await utils.file.loadJSON("/data/sections.json")
+        // These files don't depend on each other, so they are fetched in parallel instead of one after another.
+        const [jStrings, jProfile, jCategories, jSections] = await Promise.all([
+            utils.file.loadJSON("/data/strings.json"),
+            utils.file.loadJSON("/data/profile.json"),
+            utils.file.loadJSON("/data/categories.json"),
+            utils.file.loadJSON("/data/sections.json"),
+        ])
 
         const categories = jCategories.categories
         const sections = jSections.sections
@@ -103,20 +106,15 @@ function DataProvider({ children, settings }) {
     }
 
     const _loadSectionsData = async (sections) => {
-        for(const section of sections) {
-            const sectionJsonPath = section.jsonPath
-            if(sectionJsonPath) {
-                let jSectionData = {}
-
+        await Promise.all(sections
+            .filter(section => section.jsonPath)
+            .map(async section => {
                 try {
-                    jSectionData = await utils.file.loadJSON(sectionJsonPath)
+                    section.data = await utils.file.loadJSON(section.jsonPath)
                 } catch (e) {
-                    jSectionData = {}
+                    section.data = {}
                 }
-
-                section.data = jSectionData
-            }
-        }
+            }))
     }
 
     const _validateData = () => {

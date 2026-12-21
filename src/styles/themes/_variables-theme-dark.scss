@@ -55,6 +55,9 @@ $borders: #242427;
 $scrollbar-track: #0d0d0f;
 $scrollbar-thumb: #3a3a3f;
 
+// Emitted once from app.scss; component stylesheets import this file only for its variables (see _extend.scss).
+$emit-theme-css: true !default;
+@if $emit-theme-css {
 :root {
     @include build-theme(
         // Theme Config...
@@ -100,4 +103,5 @@ $scrollbar-thumb: #3a3a3f;
         /** SCROLLBAR TRACK: **/            $scrollbar-track,
         /** SCROLLBAR THUMB: **/            $scrollbar-thumb,
     );
+}
 }

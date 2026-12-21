@@ -42,6 +42,8 @@ function ThemeProvider({ children, supportedThemes, defaultThemeId, showSpinnerO
     const setSelectedTheme = (theme) => {
         const _apply = () => {
             document.documentElement.setAttribute('data-theme', theme.id)
+            // Native scrollbars, form controls and autofill follow the active theme instead of always being dark.
+            document.documentElement.style.colorScheme = theme.dark ? "dark" : "light"
             onThemeChanged(theme.id)
         }
 

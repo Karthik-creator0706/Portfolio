@@ -2,9 +2,11 @@
  * @author Karthik
  * @date 2026-09-01
  * @description This provider is responsible for managing user input events such as keyboard and mouse interactions.
+ * Mouse movement is deliberately kept out of React state: storing it there re-rendered every consumer (including
+ * every visible section) on each pixel the mouse moved. Read it on demand with getMouseMoveStatus() instead.
  */
 
-import React, {createContext, useContext, useEffect, useState} from 'react'
+import React, {createContext, useContext, useEffect, useMemo, useRef, useState} from 'react'
 import {useUtils} from "/src/hooks/utils.js"
 import {useScheduler} from "/src/hooks/scheduler.js"
 
@@ -17,10 +19,10 @@ function InputProvider({ children }) {
     const [lastKeyPressed, setLastKeyPressed] = useState({id: null, count: -1})
 
     const [mouseDownStatus, setMouseDownStatus] = useState({clientX: null, clientY: null, count: -1})
-    const [mouseMoveStatus, setMouseMoveStatus] = useState({clientX: null, clientY: null, count: -1})
     const [mouseUpStatus, setMouseUpStatus] = useState({clientX: null, clientY: null, count: -1})
     const [isClicked, setIsClicked] = useState(false)
     const [lastMouseTarget, setLastMouseTarget] = useState(null)
+    const mouseMoveStatusRef = useRef({clientX: null, clientY: null, target: null, count: -1})
 
     const [didCreateListeners, setDidCreateListeners] = useState(false)
 
@@ -32,7 +34,7 @@ function InputProvider({ children }) {
     const _createListeners = () => {
         window.addEventListener('keydown', _onKeyDown)
         window.addEventListener("mousedown", _onMouseDown)
-        window.addEventListener("mousemove", _onMouseMove)
+        window.addEventListener("mousemove", _onMouseMove, {passive: true})
         window.addEventListener("mouseup", _onMouseUp)
         setDidCreateListeners(true)
     }
@@ -66,8 +68,12 @@ function InputProvider({ children }) {
     }
 
     const _onMouseMove = (e) => {
-        setMouseMoveStatus(_generateMouseEventBundle(e))
-        setLastMouseTarget(e.target)
+        const status = mouseMoveStatusRef.current
+        status.clientX = e.clientX
+        status.clientY = e.clientY
+        status.target = e.target
+        status.count++
+        window.lastMouseEventTarget = e.target
     }
 
     const _onMouseUp = (e) => {
@@ -96,16 +102,18 @@ function InputProvider({ children }) {
         }
     }
 
-    return (
-        <InputContext.Provider value={{
-            lastKeyPressed,
+    const value = useMemo(() => ({
+        lastKeyPressed,
 
-            lastMouseTarget,
-            mouseDownStatus,
-            mouseMoveStatus,
-            mouseUpStatus,
-            isClicked,
-        }}>
+        lastMouseTarget,
+        mouseDownStatus,
+        mouseUpStatus,
+        isClicked,
+        getMouseMoveStatus: () => mouseMoveStatusRef.current,
+    }), [lastKeyPressed, lastMouseTarget, mouseDownStatus, mouseUpStatus, isClicked])
+
+    return (
+        <InputContext.Provider value={value}>
             {didCreateListeners && (
                 <>{children}</>
             )}
@@ -121,9 +129,9 @@ const InputContext = createContext(null)
  *
  *    lastMouseTarget: Element,
  *    mouseDownStatus: {clientX: Number, clientY: Number},
- *    mouseMoveStatus: {clientX: Number, clientY: Number},
  *    mouseUpStatus: {clientX: Number, clientY: Number},
- *    isClicked: {Boolean}
+ *    isClicked: {Boolean},
+ *    getMouseMoveStatus: () => {clientX: Number, clientY: Number, target: Element, count: Number}
  * }}
  */
 export const useInput = () => useContext(InputContext)

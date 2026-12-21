@@ -3,6 +3,7 @@ import React, {useEffect, useRef} from 'react'
 import {useData} from "/src/providers/DataProvider.jsx"
 import {useNavigation} from "/src/providers/NavigationProvider.jsx"
 import {useTheme} from "/src/providers/ThemeProvider.jsx"
+import {useFeedbacks} from "/src/providers/FeedbacksProvider.jsx"
 import {useUtils} from "/src/hooks/utils.js"
 
 function LayoutScene3D() {
@@ -10,6 +11,10 @@ function LayoutScene3D() {
     const navigation = useNavigation()
     const theme = useTheme()
     const utils = useUtils()
+    const feedbacks = useFeedbacks()
+    const isCovered = Boolean(feedbacks?.isBlockedByOverlay())
+    const isCoveredRef = useRef(isCovered)
+    isCoveredRef.current = isCovered
 
     const canvasRef = useRef(null)
     const sceneRef = useRef(null)
@@ -40,6 +45,7 @@ function LayoutScene3D() {
 
             sceneRef.current = createScene(canvasRef.current, {animate})
             sceneRef.current.setSection(sectionIndexRef.current)
+            sceneRef.current.setPaused(isCoveredRef.current)
             _applyPalette()
         }).catch(error => {
             utils.log.warn("LayoutScene3D", `The 3D scene is unavailable: ${error.message}`)
@@ -56,6 +62,11 @@ function LayoutScene3D() {
     useEffect(() => {
         sceneRef.current?.setSection(sectionIndex)
     }, [sectionIndex])
+
+    /** @listens isCovered - a modal hides the scene, so give its GPU time to the modal's animations **/
+    useEffect(() => {
+        sceneRef.current?.setPaused(isCovered)
+    }, [isCovered])
 
     /** @listens themeId **/
     useEffect(() => {

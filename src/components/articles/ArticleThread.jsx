@@ -45,7 +45,7 @@ function ArticleThreadItems({ dataWrapper, selectedItemCategoryId }) {
                      trailingItemComponent={ArticleThreadTrailingItem}>
             {filteredItems.map((itemWrapper, key) => (
                 <ArticleThreadItem itemWrapper={itemWrapper}
-                                   key={key}/>
+                                   key={itemWrapper.uniqueId}/>
             ))}
         </Collapsable>
     )

@@ -51,14 +51,16 @@ function RowFormGroupAlert({ variant, message }) {
     )
 }
 
-function RowFormGroupSubmit({ label, faIcon }) {
+function RowFormGroupSubmit({ label, faIcon, busy = false, busyLabel = null }) {
     return (
         <RowFormGroup className={`row-form-submit col-12`}>
             <RowFormGroupItem>
-                <StandardButton label={label}
-                                faIcon={faIcon}
+                <StandardButton label={busy && busyLabel ? busyLabel : label}
+                                faIcon={busy ? `fa-solid fa-circle-notch fa-spin` : faIcon}
                                 type={`submit`}
                                 size={StandardButton.Size.LARGE}
+                                status={busy ? StandardButton.Status.DISABLED : StandardButton.Status.ENABLED}
+                                disabled={busy}
                                 tooltip={label}/>
             </RowFormGroupItem>
         </RowFormGroup>

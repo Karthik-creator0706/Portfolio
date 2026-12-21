@@ -14,6 +14,9 @@ function Swipeable({ children, breakpoints, className = "", slidesPerView = 3, s
                 preventClicksPropagation={true}
                 loop={loop}
                 breakpoints={breakpoints}
+                // Sections can be built while hidden (display: none); the resize observer re-measures the slider
+                // when it appears. (observeParents is avoided: it re-measured on every section class change.)
+                resizeObserver={true}
                 autoplay={{
                     delay: autoPlayDelay,
                     disableOnInteraction: false

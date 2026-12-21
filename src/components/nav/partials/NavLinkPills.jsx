@@ -5,7 +5,8 @@ import GestureAwareButton from "/src/components/buttons/GestureAwareButton.jsx"
 
 function NavLinkPills({ links, id, className = "" }) {
     const visible = links.length >= 2
-    const visibleClass = visible ? `` : `d-none`
+    // Collapses smoothly instead of popping in and out (display: none made the page below jump by its height).
+    const visibleClass = visible ? `` : `nav-link-pills-collapsed`
 
     return (
         <Nav id={id}
@@ -24,6 +25,7 @@ function NavLinkPillsLink({ link, active, data, onClick, onClickTimeout }) {
 
     return (
         <GestureAwareButton className={`nav-link-pills-link ${activeClass}`}
+                            active={active}
                             onClick={onClick}>
             <i className={`${link.faIcon}`}/>
             <span dangerouslySetInnerHTML={{__html: link.label}}/>

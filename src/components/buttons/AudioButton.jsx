@@ -17,7 +17,7 @@ function AudioButton({ url = "", tooltip = "", size = "", buttonClassName = "", 
     const shouldShowStaticTooltip = tooltip && !isMagicCursorEnabledAndActive
 
     const statusIconMap = {
-        [AudioButton.Status.LOADING]: "fa-solid fa-spinner pi-spin",
+        [AudioButton.Status.LOADING]: "fa-solid fa-spinner fa-spin",
         [AudioButton.Status.PLAYING]: "fa-solid fa-pause",
         [AudioButton.Status.COMPLETED]: "fa-solid fa-volume-high",
     }
@@ -91,9 +91,11 @@ function AudioButton({ url = "", tooltip = "", size = "", buttonClassName = "", 
 
             <button className={`audio-button ${buttonClassName}`}
                     id={uniqueId}
+                    type={`button`}
                     data-tooltip={tooltip}
+                    aria-label={tooltip ? String(tooltip).replace(/<[^>]*>/g, "") : undefined}
                     onClick={_onClick}>
-                <i className={statusIcon}/>
+                <i className={statusIcon} aria-hidden={true}/>
             </button>
         </div>
     )

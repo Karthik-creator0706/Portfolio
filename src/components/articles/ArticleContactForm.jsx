@@ -80,11 +80,10 @@ function ArticleContactFormContent({ dataWrapper, selectedItemCategoryId, setSho
         null
 
     useEffect(() => {
-        const form = document.getElementById(id)
-
         switch (status) {
             case ArticleContactForm.Status.WAITING_FOR_SUBMISSION:
-                form?.reset()
+                // No form.reset() here: after a failed send it wiped the visible inputs while React still held
+                // the values, so the visitor lost what they typed. "Send another" remounts the fields anyway.
                 utils.storage.setWindowVariable(id, null)
                 utils.storage.setWindowVariable(id + "-email", null)
                 setShouldHideTitle(false)
@@ -113,11 +112,8 @@ function ArticleContactFormContent({ dataWrapper, selectedItemCategoryId, setSho
 
         const apiValidation = api.validators.validateEmailRequest(name, email, subject, message)
         if(!apiValidation.success) {
-            feedbacks.setActivitySpinnerVisible(true, dataWrapper.uniqueId, language.getString("sending_message"))
-            setTimeout(() => {
-                setValidationError(apiValidation)
-                feedbacks.setActivitySpinnerVisible(false, dataWrapper.uniqueId)
-            }, 300)
+            // Shown straight away: the old fake "sending" spinner made a typo look like a failed send.
+            setValidationError(apiValidation)
             return
         }
 
@@ -180,7 +176,9 @@ function ArticleContactFormContent({ dataWrapper, selectedItemCategoryId, setSho
 
             {!didSubmit && (
                 <RowFormGroupSubmit faIcon={`fa-solid fa-envelope`}
-                                    label={language.getString("send_message")}/>
+                                    label={language.getString("send_message")}
+                                    busy={status === ArticleContactForm.Status.SUBMITTING}
+                                    busyLabel={language.getString("sending_message")}/>
             )}
         </RowForm>
     )

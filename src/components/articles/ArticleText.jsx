@@ -38,7 +38,7 @@ function ArticleTextItems({ dataWrapper, selectedItemCategoryId }) {
         <div className={`article-text-items`}>
             {filteredItems.map((itemWrapper, key) => (
                 <ArticleTextItem itemWrapper={itemWrapper} 
-                                      key={key}/>
+                                      key={itemWrapper.uniqueId}/>
             ))}
         </div>
     )

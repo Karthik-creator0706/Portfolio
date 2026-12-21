@@ -4,7 +4,7 @@
  * @description This provider acts as a router for the application, managing the active section and category based on the URL hash.
  */
 
-import React, {createContext, useContext, useEffect, useState} from 'react'
+import React, {createContext, useContext, useEffect, useMemo, useState} from 'react'
 
 function LocationProvider({ children, sections, categories }) {
     const [didMount, setDidMount] = useState(false)
@@ -120,19 +120,22 @@ function LocationProvider({ children, sections, categories }) {
         }
     }
 
+    // A new value object only when location state changes, so unrelated re-renders don't ripple to every consumer.
+    const value = useMemo(() => ({
+        getActiveSection,
+        getActiveCategory,
+        isSectionActive,
+        isCategoryActive,
+        goToSection,
+        goToSectionWithId,
+        goToCategory,
+        goToCategoryWithId,
+        visitedSectionsCount,
+        visitHistoryByCategory
+    }), [activeSectionId, nextSectionId, visitHistoryByCategory, visitedSectionsCount, sections, categories])
+
     return (
-        <LocationContext.Provider value={{
-            getActiveSection,
-            getActiveCategory,
-            isSectionActive,
-            isCategoryActive,
-            goToSection,
-            goToSectionWithId,
-            goToCategory,
-            goToCategoryWithId,
-            visitedSectionsCount,
-            visitHistoryByCategory
-        }}>
+        <LocationContext.Provider value={value}>
             {didMount && children}
         </LocationContext.Provider>
     )

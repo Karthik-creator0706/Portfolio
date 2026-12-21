@@ -16,6 +16,41 @@ const SPIN_SPEED = 0.14
 const SPIN_BOOST = 2.4
 const SPIN_BOOST_DECAY = 1.6
 
+// Rendering budget: the scene sits behind the whole UI, so it must never compete with scrolling and clicks.
+const MAX_FPS = 60
+// While the visitor scrolls, hovers a card or changes section, the page itself needs the GPU, so the backdrop
+// briefly drops to 30fps. Its motion is slow enough that this is hard to notice, and it frees the GPU for the UI.
+const INTERACTION_FPS = 30
+// With no input for a few seconds nothing on screen follows the visitor, so the slow ambient motion runs at 30fps,
+// roughly halving the scene's idle GPU cost. Any pointer movement brings 60fps straight back for the parallax.
+const IDLE_FPS = 30
+const IDLE_AFTER_MS = 3000
+const BUSY_AFTER_SCROLL_MS = 450
+const BUSY_AFTER_CARD_HOVER_MS = 300
+const BUSY_AFTER_SECTION_CHANGE_MS = 1100
+const INTERACTIVE_CARD_SELECTOR = [
+    ".article-cards-item", ".article-facts-item", ".article-info-list-item", ".article-portfolio-item",
+    ".article-skills-item", ".article-stack-item", ".article-testimonials-item", ".article-thread-item-content",
+    ".article-timeline-item-info-for-timelines", ".article-portfolio-ring"
+].join(",")
+// Render at the screen's real sharpness (up to 2x). Only a device that keeps struggling is stepped down, and never
+// below 1x, so the scene is never blurrier than a standard-resolution screen.
+const MAX_PIXEL_RATIO = 2
+const MIN_PIXEL_RATIO = 1
+const PIXEL_RATIO_STEP = 0.25
+const SLOW_FRAME_MS = 30
+const FAST_FRAME_MS = 18
+// About 0.75s at 60fps: a struggling device steps down quickly instead of stuttering for the first few seconds.
+const FRAME_SAMPLE_SIZE = 45
+// Devices with few cores or little memory usually have an integrated GPU, so they start a step lower.
+const WEAK_DEVICE_PIXEL_RATIO = 1.5
+
+const _isWeakDevice = () => {
+    const cores = navigator.hardwareConcurrency || 8
+    const memory = navigator.deviceMemory || 8
+    return cores <= 4 || memory <= 4
+}
+
 const POSE_HERO = {x: 2.75, y: 0.05, z: 0, scale: 1.08}
 const POSES_DESKTOP = [
     {x: 4.1, y: 1.0, z: -2.2, scale: 0.86},
@@ -36,7 +71,10 @@ const _getPose = (sectionIndex, width) => {
 }
 
 export const createScene = (canvas, {animate = true} = {}) => {
-    const renderer = new THREE.WebGLRenderer({canvas, alpha: true, antialias: true, powerPreference: "high-performance"})
+    const isWeakDevice = _isWeakDevice()
+    // On a 2x+ screen the pixels are already small enough that MSAA is barely visible but costs a lot of GPU time.
+    const antialias = (window.devicePixelRatio || 1) < 2 && !isWeakDevice
+    const renderer = new THREE.WebGLRenderer({canvas, alpha: true, antialias, powerPreference: "high-performance"})
     renderer.setClearColor(0x000000, 0)
 
     const scene = new THREE.Scene()
@@ -109,7 +147,7 @@ export const createScene = (canvas, {animate = true} = {}) => {
     core.add(shell)
 
     // The room: drifting particles and a grid fading into the fog.
-    const particleCount = window.innerWidth < MOBILE_WIDTH ? 500 : 1300
+    const particleCount = window.innerWidth < MOBILE_WIDTH ? 500 : isWeakDevice ? 800 : 1300
     const particlePositions = new Float32Array(particleCount * 3)
     for(let i = 0; i < particleCount * 3; i += 3) {
         particlePositions[i] = (Math.random() - 0.5) * 26
@@ -139,6 +177,19 @@ export const createScene = (canvas, {animate = true} = {}) => {
     let frameId = null
     let previousTime = null
     let totalTime = 0
+    let lastFrameTime = null
+    let pixelRatioCap = isWeakDevice ? WEAK_DEVICE_PIXEL_RATIO : null
+    let isPaused = false
+    let frameSampleTotal = 0
+    let frameSampleCount = 0
+    let isPageVisible = !document.hidden
+    let hasLeftPreloader = false
+    let busyUntil = 0
+    let lastInputTime = performance.now()
+
+    const _markBusy = (milliseconds) => {
+        busyUntil = Math.max(busyUntil, performance.now() + milliseconds)
+    }
 
     const _applyPose = (amount) => {
         const pose = _getPose(sectionIndex, width)
@@ -180,18 +231,91 @@ export const createScene = (canvas, {animate = true} = {}) => {
 
     const _render = () => renderer.render(scene, camera)
 
+    const _getMaxPixelRatio = () => {
+        const deviceRatio = Math.max(window.devicePixelRatio || 1, MIN_PIXEL_RATIO)
+        return Math.max(MIN_PIXEL_RATIO, Math.min(deviceRatio, MAX_PIXEL_RATIO, pixelRatioCap ?? Infinity))
+    }
+
+    // If the device keeps missing frames, step the resolution down a little; step it back up once frames are fast.
+    // Frames are ignored while the loading screen is up, since its own animations would make any device look slow.
+    const _sampleFrame = (frameMs) => {
+        if(!hasLeftPreloader)
+            hasLeftPreloader = !document.querySelector(".preloader-window")
+        if(!hasLeftPreloader) {
+            frameSampleTotal = 0
+            frameSampleCount = 0
+            return
+        }
+
+        frameSampleTotal += frameMs
+        frameSampleCount++
+        if(frameSampleCount < FRAME_SAMPLE_SIZE)
+            return
+
+        const average = frameSampleTotal / frameSampleCount
+        frameSampleTotal = 0
+        frameSampleCount = 0
+        const current = renderer.getPixelRatio()
+        pixelRatioCap = null
+        const best = _getMaxPixelRatio()
+
+        let next = current
+        if(average > SLOW_FRAME_MS) next = Math.max(MIN_PIXEL_RATIO, current - PIXEL_RATIO_STEP)
+        else if(average < FAST_FRAME_MS) next = Math.min(best, current + PIXEL_RATIO_STEP)
+
+        pixelRatioCap = next
+        if(next !== current) {
+            renderer.setPixelRatio(next)
+            renderer.setSize(width, height, false)
+        }
+    }
+
     const _loop = (time) => {
+        frameId = requestAnimationFrame(_loop)
+
+        // Cap the frame rate so 120/144 Hz screens don't double the GPU work for a background, and drop to
+        // INTERACTION_FPS while the UI is busy.
+        const isBusy = time < busyUntil
+        const isIdle = time - lastInputTime > IDLE_AFTER_MS
+        const targetFps = isBusy ? INTERACTION_FPS : isIdle ? IDLE_FPS : MAX_FPS
+        if(lastFrameTime !== null && time - lastFrameTime < 1000 / targetFps - 4)
+            return
+
+        // Busy frames are slow on purpose, so they must not count as the device struggling.
+        if(lastFrameTime !== null && !isBusy && !isIdle)
+            _sampleFrame(time - lastFrameTime)
+        lastFrameTime = time
+
         const delta = previousTime === null ? 0 : Math.min((time - previousTime) / 1000, 0.05)
         previousTime = time
         _update(delta)
         _render()
-        frameId = requestAnimationFrame(_loop)
+    }
+
+    const _onVisibilityChange = () => {
+        isPageVisible = !document.hidden
+        _restartLoop()
+    }
+
+    // Runs the loop only while the tab is visible and nothing (a modal, the gallery) covers the scene.
+    const _restartLoop = () => {
+        if(!animate)
+            return
+
+        cancelAnimationFrame(frameId)
+        frameId = null
+        previousTime = null
+        lastFrameTime = null
+        frameSampleTotal = 0
+        frameSampleCount = 0
+        if(isPageVisible && !isPaused)
+            frameId = requestAnimationFrame(_loop)
     }
 
     const _onResize = () => {
         width = window.innerWidth
         height = window.innerHeight
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < MOBILE_WIDTH ? 1.5 : 1.75))
+        renderer.setPixelRatio(_getMaxPixelRatio())
         renderer.setSize(width, height, false)
         camera.aspect = width / height
         camera.updateProjectionMatrix()
@@ -205,15 +329,37 @@ export const createScene = (canvas, {animate = true} = {}) => {
     const _onPointerMove = (event) => {
         pointerX = event.clientX / window.innerWidth * 2 - 1
         pointerY = event.clientY / window.innerHeight * 2 - 1
+        lastInputTime = performance.now()
+        if(event.target?.closest?.(INTERACTIVE_CARD_SELECTOR))
+            _markBusy(BUSY_AFTER_CARD_HOVER_MS)
     }
 
-    window.addEventListener("resize", _onResize)
+    const _onScrollOrWheel = () => {
+        lastInputTime = performance.now()
+        _markBusy(BUSY_AFTER_SCROLL_MS)
+    }
+
+    let resizeFrameId = null
+    const _onResizeThrottled = () => {
+        if(resizeFrameId === null)
+            resizeFrameId = requestAnimationFrame(() => {
+                resizeFrameId = null
+                _onResize()
+            })
+    }
+
+    window.addEventListener("resize", _onResizeThrottled, {passive: true})
+    document.addEventListener("visibilitychange", _onVisibilityChange)
     _onResize()
     _applyPose(1)
 
     if(animate) {
         window.addEventListener("pointermove", _onPointerMove, {passive: true})
-        frameId = requestAnimationFrame(_loop)
+        window.addEventListener("wheel", _onScrollOrWheel, {passive: true})
+        window.addEventListener("touchmove", _onScrollOrWheel, {passive: true})
+        window.addEventListener("scroll", _onScrollOrWheel, {passive: true, capture: true})
+        if(isPageVisible)
+            frameId = requestAnimationFrame(_loop)
     }
 
     return {
@@ -222,12 +368,20 @@ export const createScene = (canvas, {animate = true} = {}) => {
                 return
             sectionIndex = index
             if(animate) {
+                _markBusy(BUSY_AFTER_SECTION_CHANGE_MS)
                 spinBoost = SPIN_BOOST
                 return
             }
             _applyPose(1)
             _update(0)
             _render()
+        },
+
+        setPaused: (paused) => {
+            if(paused === isPaused)
+                return
+            isPaused = paused
+            _restartLoop()
         },
 
         setPalette: ({primary, accent, background}) => {
@@ -241,8 +395,13 @@ export const createScene = (canvas, {animate = true} = {}) => {
 
         destroy: () => {
             cancelAnimationFrame(frameId)
-            window.removeEventListener("resize", _onResize)
+            cancelAnimationFrame(resizeFrameId)
+            window.removeEventListener("resize", _onResizeThrottled)
+            document.removeEventListener("visibilitychange", _onVisibilityChange)
             window.removeEventListener("pointermove", _onPointerMove)
+            window.removeEventListener("wheel", _onScrollOrWheel)
+            window.removeEventListener("touchmove", _onScrollOrWheel)
+            window.removeEventListener("scroll", _onScrollOrWheel, {capture: true})
             scene.traverse(object => {
                 object.geometry?.dispose()
                 object.material?.dispose()

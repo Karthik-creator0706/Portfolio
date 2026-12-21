@@ -25,7 +25,7 @@
                     "id": 1,
                     "label": "Chennai – TN",
                     "link": {"href": "", "tooltipString": ""},
-                    "faIcon": "pi pi-map-marker"
+                    "faIcon": "fa-solid fa-location-dot"
                 },
                 {
                     "id": 2,
@@ -55,12 +55,12 @@
             "items": [
                 {
                     "id": 1,
-                    "img": "images/pictures/about-texts-image-1.png",
+                    "img": "images/pictures/about-texts-image-1.webp",
                     "faIcon": "",
                     "faIconColors": {"bg": "", "fill": ""},
                     "locales": {
                         "en": {
-                            "text": "<p>I’m a {{Full-Stack}} developer with [[professional experience]], specializing in both frontend and backend development. I also have hands-on experience with HTML, CSS, Bootstrap, Tailwind, Javascript, Typescript, React JS, Node JS, Express JS, Fastify, Java, SpringBoot, Zod Validation, MSSQL, MYSQL, PostgreSQL, Prisma ORM in production environments.</p><p>This diverse background gives me the flexibility to adapt to a wide range of project needs, whether it's building scalable APIs, optimizing system performance, or contributing to full-stack solutions.</p><p>I look forward to collaborating [[with you!]]</p>"
+                            "text": "<p>I’m a {{Full-Stack Developer}} specializing in frontend and backend development, with a focus on building modern, responsive, and scalable web applications.</p><p>I have strong proficiency in the <strong>MERN stack (Microsoft SQL Server, Express.js, React.js, and Node.js)</strong> and intermediate-level experience in <strong>Java and Python full-stack development</strong>, including their respective frameworks and tools.</p><p>My technical skill set includes HTML, CSS, Bootstrap, Tailwind CSS, JavaScript, TypeScript, React.js, Node.js, Express.js, Fastify, Java, Spring Boot, Python, Django, FastAPI, and Zod validation. I also work with Microsoft SQL Server (MSSQL), MySQL, PostgreSQL, MongoDB, and Prisma ORM for database management and integration.</p><p>My capabilities include developing scalable REST APIs, designing efficient database structures, building intuitive user interfaces, implementing backend business logic, and delivering end-to-end web application solutions.</p><p>I’m passionate about exploring emerging technologies, solving complex technical challenges, and continuously improving my development skills.</p><p>[[I look forward to collaborating on innovative projects and building impactful digital solutions together!]]</p>"
                         }
                     }
                 }

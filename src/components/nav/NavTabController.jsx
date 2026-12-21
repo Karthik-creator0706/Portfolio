@@ -26,6 +26,7 @@ function NavTabControllerLink({ link, active, data, onClick, onClickTimeout }) {
 
     return (
         <GestureAwareButton className={`nav-tab-controller-link ${activeClass}`}
+                            active={active}
                             onClick={onClick}>
             <i className={`${link.faIcon}`}/>
             <span dangerouslySetInnerHTML={{__html: link.label}}/>

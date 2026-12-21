@@ -12,7 +12,8 @@ div.transitionable-item {
 }
 
 div.transitionable-item-animation-pop {
-    animation: appear 0.3s ease-out forwards;
+    // "both" keeps each item hidden until its own animation-delay runs out (set inline from its index).
+    animation: appear 0.3s ease-out both;
 }
 
 @keyframes appear {
@@ -25,7 +26,3 @@ div.transitionable-item-animation-pop {
     }
 }
 
-div.transitionable-item-invisible {
-    opacity: 0;
-    transition: none;
-}

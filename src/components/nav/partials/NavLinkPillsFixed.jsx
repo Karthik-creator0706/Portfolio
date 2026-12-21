@@ -1,7 +1,7 @@
 import "./NavLinkPillsFixed.scss"
-import React, {useEffect, useState} from 'react'
+import React, {useState} from 'react'
 import NavLinkPills from "/src/components/nav/partials/NavLinkPills.jsx"
-import {useViewport} from "/src/providers/ViewportProvider.jsx"
+import {useViewport, useWindowScroll} from "/src/providers/ViewportProvider.jsx"
 import {useNavigation} from "/src/providers/NavigationProvider.jsx"
 
 function NavLinkPillsFixed({ links, className = "" }) {
@@ -10,7 +10,8 @@ function NavLinkPillsFixed({ links, className = "" }) {
 
     const [status, setStatus] = useState(NavLinkPillsFixed.Status.HIDDEN)
 
-    useEffect(() => {
+    // Runs at most once per frame while scrolling, and only re-renders when the status actually changes.
+    useWindowScroll(() => {
         const navToolsEl = document.querySelector("#nav-link-pills-menu")
         const navToolsElRect = navToolsEl?.getBoundingClientRect()
 
@@ -26,7 +27,7 @@ function NavLinkPillsFixed({ links, className = "" }) {
         else if(navToolsEndY < 0 && navToolsStartY < 0) setStatus(NavLinkPillsFixed.Status.SHOWN)
         else if(navToolsStartY < 0) setStatus(NavLinkPillsFixed.Status.HIDING)
         else setStatus(NavLinkPillsFixed.Status.HIDDEN)
-    }, [viewport.scrollY, navigation.nextSection, navigation.scheduledNextSection])
+    }, [viewport.innerHeight, navigation.nextSection, navigation.scheduledNextSection])
 
     return (
         <div className={`nav-link-pills-fixed-wrapper nav-link-pills-fixed-wrapper-${status}`}>

@@ -45,7 +45,7 @@ function ArticleFactsItems({ dataWrapper, selectedItemCategoryId }) {
                    breakpoints={constants.SWIPER_BREAKPOINTS_FOR_FOUR_SLIDES}>
             {filteredItems.map((itemWrapper, key) => (
                 <ArticleFactsItem itemWrapper={itemWrapper} 
-                                      key={key}/>
+                                      key={itemWrapper.uniqueId}/>
             ))}
         </Swipeable>
     )

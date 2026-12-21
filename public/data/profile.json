@@ -1,7 +1,7 @@
 {
     "name": "Karthikeyaan",
 
-    "profilePictureUrl": "images/pictures/profile-picture.jpg",
+    "profilePictureUrl": "images/pictures/profile-picture.webp",
     "resumePdfUrl": "",
 
     "statusCircleVisible": true,
@@ -15,6 +15,7 @@
             "status_message_available_for_freelance": "Available for freelance!",
             "roles": [
                 "Full-stack Developer",
+                "Web Developer",
                 "Backend Developer",
                 "Frontend Developer"
             ],

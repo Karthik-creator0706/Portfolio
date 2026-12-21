@@ -59,6 +59,9 @@ $borders-nav-mobile-accent: rgba(white, 0.6);
 $scrollbar-track: #e7e3dc;
 $scrollbar-thumb: #a8a29e;
 
+// Emitted once from app.scss; component stylesheets import this file only for its variables (see _extend.scss).
+$emit-theme-css: true !default;
+@if $emit-theme-css {
 [data-theme="light"] {
     @include build-theme(
         // Theme Config...
@@ -104,4 +107,5 @@ $scrollbar-thumb: #a8a29e;
         /** SCROLLBAR TRACK: **/            $scrollbar-track,
         /** SCROLLBAR THUMB: **/            $scrollbar-thumb,
     );
+}
 }

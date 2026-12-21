@@ -4,7 +4,6 @@
  * @description This hook provides methods to interact with external APIs.
  */
 
-import emailjs from "@emailjs/browser"
 import {useConstants} from "/src/hooks/constants.js"
 import {useUtils} from "/src/hooks/utils.js"
 
@@ -76,11 +75,12 @@ const handlers = {
      * @return {Promise<{success: boolean}>}
      */
     sendEmailRequest: async (validationBundle, publicKey, serviceId, templateId) => {
-        emailjs.init(publicKey)
-
         const response = {success: false}
 
         try {
+            // Loaded on first send: the EmailJS SDK isn't needed until someone submits the contact form.
+            const {default: emailjs} = await import("@emailjs/browser")
+            emailjs.init(publicKey)
             const result = await emailjs.send(serviceId, templateId, validationBundle)
             response.success = result.status === 200
         } catch (error) {

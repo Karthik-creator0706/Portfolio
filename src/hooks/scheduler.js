@@ -13,8 +13,15 @@ export const useScheduler = () => {
      * @param {string} tag
      */
     const schedule = (callback, timeInMilliseconds, tag) => {
-        const timeoutId = setTimeout(callback, timeInMilliseconds)
-        timeouts.push({id: timeoutId, tag: tag})
+        // Fired timeouts remove themselves, so the list (scanned by clearAllWithTag) doesn't grow forever.
+        const entry = {id: null, tag: tag}
+        entry.id = setTimeout(() => {
+            const index = timeouts.indexOf(entry)
+            if(index !== -1)
+                timeouts.splice(index, 1)
+            callback()
+        }, timeInMilliseconds)
+        timeouts.push(entry)
     }
 
     /**
@@ -56,27 +63,10 @@ export const useScheduler = () => {
         }
     }
 
-    /**
-     * @return {void}
-     */
-    const clearAll = () => {
-        timeouts.forEach(timeout => {
-            clearTimeout(timeout.id)
-        })
-
-        intervals.forEach(interval => {
-            clearInterval(interval.id)
-        })
-
-        timeouts.length = 0
-        intervals.length = 0
-    }
-
     return {
         schedule,
         interval,
         dispatchOnNextFrame,
-        clearAllWithTag,
-        clearAll
+        clearAllWithTag
     }
 }

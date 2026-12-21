@@ -2,25 +2,52 @@
 @import 'constants';
 
 // Importing plugins...
-@import 'bootstrap/scss/bootstrap';
+// Bootstrap, but only the parts this template uses (the full bundle was most of the 435 KB stylesheet).
+// Need another component later? Add its partial below, e.g. @import 'bootstrap/scss/list-group';
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/type';
+@import 'bootstrap/scss/images';
+@import 'bootstrap/scss/containers';
+@import 'bootstrap/scss/grid';
+@import 'bootstrap/scss/tables';
+@import 'bootstrap/scss/forms';
+@import 'bootstrap/scss/buttons';
+@import 'bootstrap/scss/transitions';
+@import 'bootstrap/scss/dropdown';
+@import 'bootstrap/scss/nav';
+@import 'bootstrap/scss/card';
+@import 'bootstrap/scss/badge';
+@import 'bootstrap/scss/alert';
+@import 'bootstrap/scss/progress';
+@import 'bootstrap/scss/close';
+@import 'bootstrap/scss/modal';
+@import 'bootstrap/scss/spinners';
+@import 'bootstrap/scss/helpers';
+@import 'bootstrap/scss/utilities/api';
 @import "swiper/swiper-bundle.css";
 
 // Importing core FontAwesome styling file...
 $fa-font-path: "@fortawesome/fontawesome-free/webfonts";
 @import "@fortawesome/fontawesome-free/scss/fontawesome.scss";
-// Our project needs Solid + Brands
-@import "@fortawesome/fontawesome-free/scss/solid.scss";
-@import "@fortawesome/fontawesome-free/scss/regular.scss";
-@import "@fortawesome/fontawesome-free/scss/brands.scss";
+// Solid + Regular + Brands, loaded as woff2 only (see the partial for why).
+@import "customization/fontawesome-woff2";
 
-// Importing PrimeIcons...
-@import "primeicons/primeicons.css";
+// PrimeIcons was removed: its two icons were swapped for Font Awesome ones (saves ~340 KB of icon fonts/SVG).
+
 
 // Importing styles...
 @import "root-flags";
 @import "layout/page";
 @import "layout/typography";
 @import "layout/skin";
+@import "layout/interaction";
 @import "customization/primitives-customization";
 @import "customization/bootstrap-customization";
 @import "customization/plugin-customization";

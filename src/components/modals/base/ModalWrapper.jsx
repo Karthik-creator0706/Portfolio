@@ -51,9 +51,17 @@ function ModalWrapper({ children, id = "", shouldDismiss, onDismiss, className =
     }, [shouldDismiss])
 
     const _create = () => {
+        // Escape closes the modal whenever a backdrop click would (same hide path), as keyboard users expect.
         const config = {
             backdrop: onDismiss ? true : "static",
-            keyboard: false
+            keyboard: Boolean(onDismiss)
+        }
+
+        // Screen readers announce the dialog by its title.
+        const titleEl = elModal.querySelector(".modal-title")
+        if(titleEl) {
+            titleEl.id = titleEl.id || `${id}-title`
+            elModal.setAttribute("aria-labelledby", titleEl.id)
         }
 
         const bsModal = new Modal(elModal, config)
@@ -82,7 +90,10 @@ function ModalWrapper({ children, id = "", shouldDismiss, onDismiss, className =
 
     return (
         <div id={id}
-             className={`modal ${className}`}>
+             className={`modal ${className}`}
+             role={`dialog`}
+             aria-modal={true}
+             tabIndex={-1}>
             <div className={`modal-dialog ${dialogClassName}`}>
                 <div className={`modal-content`}>
                     {children}

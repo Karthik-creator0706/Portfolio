@@ -3,11 +3,10 @@
  * @description This file can be imported in component-specific SCSS files in order to extend the layout.
  */
 
+// Component stylesheets only need variables and mixins from here. Anything that outputs CSS (theme variables,
+// global customizations) is emitted once by app.scss; importing it here duplicated it into every component's CSS.
+$emit-theme-css: false;
 @import './constants';
 @import 'bootstrap/scss/_functions.scss';
 @import 'bootstrap/scss/_variables.scss';
 @import 'bootstrap/scss/mixins/_breakpoints.scss';
-
-@import "customization/primitives-customization";
-@import "customization/bootstrap-customization";
-@import "customization/plugin-customization";

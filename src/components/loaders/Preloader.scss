@@ -23,7 +23,7 @@ div.preloader-window {
 
 div.preloader-window-hidden {
     opacity: 0;
-    transition: 0.3s all ease-in;
+    transition: 0.3s opacity ease-in;
     pointer-events: none;
 }
 

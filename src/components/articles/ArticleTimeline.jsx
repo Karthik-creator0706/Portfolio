@@ -39,7 +39,7 @@ function ArticleTimelineItems({ dataWrapper, selectedItemCategoryId }) {
         <ul className={`article-timeline-items`}>
             {filteredItems.map((itemWrapper, key) => (
                 <ArticleTimelineItem itemWrapper={itemWrapper} 
-                                     key={key}/>
+                                     key={itemWrapper.uniqueId}/>
             ))}
 
             <ArticleTimelineTrailingItem itemWrapper={null}/>

@@ -51,8 +51,10 @@ function CopyButton({ text = "", buttonClassName = "" }) {
 
             <button className={`copy-button`}
                     id={uniqueId}
+                    type={`button`}
+                    aria-label={tooltipText ? String(tooltipText).replace(/<[^>]*>/g, "") : undefined}
                     onClick={_onClick}>
-                <i className={`${faIcon}`}/>
+                <i className={`${faIcon}`} aria-hidden={true}/>
             </button>
         </div>
     )

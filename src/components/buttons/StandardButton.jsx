@@ -1,21 +1,23 @@
 import "./StandardButton.scss"
 import React, {useEffect, useState} from 'react'
 
-function StandardButton({ label, onClick = null, id = null, type = null, className = "", variant = "primary", faIcon = "", tooltip = "", displayIconAsSuffix = false, size = "btn-default-size", status = "btn-enabled" }) {
+function StandardButton({ label, onClick = null, id = null, type = null, className = "", variant = "primary", faIcon = "", tooltip = "", displayIconAsSuffix = false, size = "btn-default-size", status = "btn-enabled", disabled = false }) {
     return (
         <button id={id}
                 type={type}
                 className={`standard-button btn text-3 btn-${variant} ${className} ${status} ${size}`}
                 data-tooltip={tooltip}
+                disabled={disabled}
+                aria-busy={disabled || undefined}
                 onClick={onClick}>
             {!displayIconAsSuffix && faIcon && (
-                <i className={`${faIcon} me-2`}/>
+                <i className={`${faIcon} me-2`} aria-hidden={true}/>
             )}
 
             <span dangerouslySetInnerHTML={{__html: label}}/>
 
             {displayIconAsSuffix && faIcon && (
-                <i className={`${faIcon} ms-1`}/>
+                <i className={`${faIcon} ms-1`} aria-hidden={true}/>
             )}
         </button>
     )

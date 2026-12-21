@@ -33,7 +33,7 @@ function CategoryFilter({ categories, selectedCategoryId, setSelectedCategoryId,
     return (
         <div className={`category-filter ${className}`}>
             {categories.map((category, key) => (
-                <CategoryFilterButton key={key}
+                <CategoryFilterButton key={category.id ?? key}
                                       category={category}
                                       className={hoverClass}
                                       minButtonWidthPercentage={minButtonWidthPercentage}

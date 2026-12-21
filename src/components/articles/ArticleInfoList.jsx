@@ -70,7 +70,7 @@ function ArticleInfoListItems({ dataWrapper, selectedItemCategoryId }) {
              id={id}>
             {filteredItems.map((itemWrapper, key) => (
                 <ArticleInfoListItem itemWrapper={itemWrapper}
-                                     key={key}/>
+                                     key={itemWrapper.uniqueId}/>
             ))}
         </div>
     )

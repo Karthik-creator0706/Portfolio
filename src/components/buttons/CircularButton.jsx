@@ -4,9 +4,11 @@ import React, {useEffect, useState} from 'react'
 function CircularButton({ faIcon, onClick, variant = "circular-button-variant-default", size = "circular-button-size-default", tooltip = null, className = "" }) {
     return (
         <button className={`circular-button ${variant} ${size} ${className}`}
+                type={`button`}
                 data-tooltip={tooltip}
+                aria-label={tooltip ? String(tooltip).replace(/<[^>]*>/g, "") : undefined}
                 onClick={onClick}>
-            <i className={`${faIcon}`}/>
+            <i className={`${faIcon}`} aria-hidden={true}/>
         </button>
     )
 }

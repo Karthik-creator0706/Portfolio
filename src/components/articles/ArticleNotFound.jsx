@@ -44,7 +44,7 @@ function ArticleNotFoundItems({ dataWrapper, selectedItemCategoryId }) {
         <Row className={`article-not-found-items-row g-3 mt-2`}>
             {filteredItems.map((itemWrapper, key) => (
                 <Col className={`col-12 col-xxl-6`}
-                     key={key}>
+                     key={itemWrapper.uniqueId}>
                     <ArticleNotFoundItem itemWrapper={itemWrapper}/>
                 </Col>
             ))}

@@ -50,7 +50,7 @@ function ArticleStackItems({ dataWrapper, selectedItemCategoryId }) {
                             className={`article-stack-items`}>
                 {filteredItems.map((itemWrapper, key) => (
                     <ArticleStackItem itemWrapper={itemWrapper}
-                                      key={key}/>
+                                      key={itemWrapper.uniqueId}/>
                 ))}
             </Transitionable>
         )
@@ -60,7 +60,7 @@ function ArticleStackItems({ dataWrapper, selectedItemCategoryId }) {
             <div className={`article-stack-items`}>
                 {filteredItems.map((itemWrapper, key) => (
                     <ArticleStackItem itemWrapper={itemWrapper}
-                                      key={key}/>
+                                      key={itemWrapper.uniqueId}/>
                 ))}
             </div>
         )

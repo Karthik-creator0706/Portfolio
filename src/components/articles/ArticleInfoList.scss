@@ -82,7 +82,7 @@ div.article-info-list-item-hovered {
     div.article-info-list-item-avatar {
         background-color: var(--theme-primary)!important;
         color: var(--theme-texts-inv)!important;
-        transition: 0.2s background-color ease-out, 0.2s background-color ease-out;
+        transition: 0.2s background-color ease-out, 0.2s color ease-out;
     }
 }
 
@@ -108,5 +108,16 @@ div.article-info-list-items-shrink {
         --content-padding: 8px 20px;
         --grid-template-columns: repeat(1, 1fr);
         --grid-row-gap: 10px;
+    }
+}
+// The contact links are a single line of small text (~16px tall). An invisible taller hit area makes them easy
+// to tap on touch screens without changing how the card looks.
+a.article-info-list-item-info-link {
+    position: relative;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: -10px -4px;
     }
 }

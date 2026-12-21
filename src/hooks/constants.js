@@ -30,7 +30,8 @@ export const useConstants = () => {
     const PRODUCTION_MODE = MODE === "production"
 
     /** @const */
-    const SECTION_TRANSITION_TOTAL_TIME = 800
+    // Must cover the longest section animation in Section.jsx (SHOW_DELAY_MS + SHOW_DURATION_MS + SETTLE_MS = 590).
+    const SECTION_TRANSITION_TOTAL_TIME = 600
 
     /** @const */
     const SWIPER_BREAKPOINTS_FOR_THREE_SLIDES = {

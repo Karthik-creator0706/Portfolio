@@ -1,0 +1,80 @@
+/**
+ * Site-wide interaction polish: keyboard focus, reduced motion, and touch feedback.
+ * Kept in one place so every component gets it without repeating the rules.
+ */
+
+/** ------------ KEYBOARD FOCUS ------------ **/
+// A visible ring for keyboard users only (:focus-visible never shows for mouse clicks or taps).
+:focus-visible {
+    outline: 2px solid var(--theme-primary);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+// Section scroll areas and modals get focus from code (so arrow keys scroll them); they don't need a ring.
+div.scrollable:focus-visible,
+div.modal:focus-visible {
+    outline: none;
+}
+
+/** ------------ REDUCED MOTION ------------ **/
+// Visitors who asked their OS for less motion get instant state changes instead of slides, pops and counters.
+// Durations go to ~0 rather than "none" so animationend/transitionend still fire and "both" fill modes still apply.
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    // Loading spinners still need to move, or they look frozen.
+    .spinner-border, .spinner-grow {
+        animation-duration: 1.2s !important;
+        animation-iteration-count: infinite !important;
+    }
+}
+
+/** ------------ TOUCH FEEDBACK ------------ **/
+@media (hover: none) {
+    html {
+        // The grey tap flash fights the custom pressed states below.
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    // Hover effects never fire on touch, so cards and buttons react to the press itself.
+    div.article-cards-item,
+    div.article-facts-item,
+    div.article-info-list-item,
+    div.article-portfolio-item,
+    div.article-skills-item,
+    div.article-stack-item,
+    div.article-testimonials-item,
+    div.article-timeline-item-info-for-timelines,
+    a.gesture-aware-button,
+    button.circular-button,
+    button.standard-button {
+        transition: transform 0.12s ease-out;
+
+        &:active {
+            transform: scale(0.97);
+        }
+    }
+}
+
+/** ------------ TAP TARGETS ------------ **/
+// Small round buttons (24-42px on phones) get an invisible hit area of at least ~44px without changing their look.
+// :where() has zero specificity, so any button that sets its own position (e.g. absolute) keeps it.
+@media (pointer: coarse) {
+    :where(button.circular-button) {
+        position: relative;
+    }
+
+    button.circular-button::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+    }
+}

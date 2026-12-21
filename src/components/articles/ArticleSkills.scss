@@ -28,8 +28,19 @@ div.article-skills-items {
 div.article-skills-items {
     display: grid;
     grid-template-columns: repeat(1, 1fr);
+    // Every row as tall as the tallest card, so all skill cards are the same size.
+    grid-auto-rows: 1fr;
     column-gap: 0;
     row-gap: var(--item-gap);
+
+    // Each card sits in a Collapsable wrapper: let it fill the whole grid cell.
+    > div.collapsable-item {
+        display: flex;
+
+        > div.article-skills-item {
+            width: 100%;
+        }
+    }
 }
 
 /** ---------- 2 ITEMS PER ROW ---------------- */
@@ -131,4 +142,166 @@ div.article-skills-item-experience {
 div.article-skills-item-description {
     margin-top: 2px;
     color: var(--theme-texts-light-4);
+}
+/** ===================================================================================================
+ *  CARD DESIGN
+ *  Skill cards: a uniform icon tile (so font icons and SVG logos read at the same size), a clear
+ *  title/description hierarchy, and a hover state that picks up the accent colour.
+ *  Language cards: a ringed flag, the level as a pill, and a 5-step proficiency meter.
+ *  =================================================================================================== */
+div.article-skills-items {
+    --skill-tile-size: 52px;
+    --skill-tile-radius: 14px;
+    --skill-tile-bg: rgba(255, 255, 255, 0.05);
+    --skill-tile-border: rgba(255, 255, 255, 0.08);
+    --skill-accent-soft: color-mix(in srgb, var(--theme-primary) 14%, transparent);
+    --skill-accent-border: color-mix(in srgb, var(--theme-primary) 45%, transparent);
+
+    @include media-breakpoint-down(md) {
+        --skill-tile-size: 46px;
+        --skill-tile-radius: 12px;
+    }
+}
+
+[data-theme="light"] div.article-skills-items {
+    --skill-tile-bg: rgba(20, 20, 19, 0.04);
+    --skill-tile-border: rgba(20, 20, 19, 0.07);
+}
+
+div.article-skills-item.article-skills-item-variant-skill,
+div.article-skills-item.article-skills-item-variant-language {
+    align-items: center;
+    gap: 16px;
+
+    div.article-skills-item-avatar-wrapper {
+        width: auto;
+        min-width: 0;
+        height: auto;
+        flex-shrink: 0;
+    }
+
+    div.article-skills-item-info {
+        min-width: 0;
+    }
+
+    div.article-skills-item-title {
+        align-items: center;
+        gap: 8px;
+
+        span.article-skills-item-title-main {
+            font-size: 1.02rem;
+            font-weight: 650;
+            letter-spacing: -0.01em;
+        }
+    }
+
+    div.article-skills-item-description {
+        margin-top: 3px!important;
+        line-height: 1.5;
+        color: var(--theme-texts-light-2);
+    }
+}
+
+/** ---------- SKILL: icon tile ---------- */
+div.article-skills-item-avatar.article-skills-item-avatar-tile {
+    --target-size: var(--skill-tile-size);
+    width: var(--target-size);
+    min-width: var(--target-size);
+    height: var(--target-size);
+    min-height: var(--target-size);
+
+    border-radius: var(--skill-tile-radius);
+    background-color: var(--skill-tile-bg);
+    border: 1px solid var(--skill-tile-border);
+    font-size: calc(var(--target-size) * 0.56)!important;
+    transition: 0.25s background-color ease-out, 0.25s border-color ease-out, 0.25s transform ease-out;
+
+    // The SVG logos are drawn as a tile with padding (80 of 128px), so enlarge them to fill the same space
+    // a font icon does. Overflow is clipped by the rounded tile.
+    div.avatar-view-image-view {
+        width: 118%;
+        height: 118%;
+        flex-shrink: 0;
+    }
+
+    i {
+        transition: 0.25s transform ease-out;
+    }
+}
+
+div.article-skills-item-variant-skill:hover {
+    div.article-skills-item-avatar-tile {
+        background-color: var(--skill-accent-soft);
+        border-color: var(--skill-accent-border);
+        transform: translateY(-1px);
+
+        i, div.avatar-view-image-view {
+            transform: scale(1.08);
+        }
+    }
+
+    span.article-skills-item-title-main {
+        color: var(--theme-primary);
+    }
+}
+
+div.article-skills-item-variant-skill span.article-skills-item-title-main {
+    transition: 0.25s color ease-out;
+}
+
+/** ---------- LANGUAGE: flag, level pill and meter ---------- */
+div.article-skills-item.article-skills-item-variant-language {
+    padding: 18px 20px!important;
+}
+
+div.article-skills-item-avatar.article-skills-item-avatar-round {
+    --target-size: 56px;
+    width: var(--target-size);
+    min-width: var(--target-size);
+    height: var(--target-size);
+    min-height: var(--target-size);
+    border: 3px solid var(--skill-tile-bg);
+    box-shadow: 0 0 0 1px var(--skill-tile-border), 0 6px 16px rgba(0, 0, 0, 0.18);
+
+    @include media-breakpoint-down(md) {
+        --target-size: 48px;
+    }
+}
+
+span.article-skills-item-level-badge {
+    flex-shrink: 0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--theme-primary);
+    background-color: var(--skill-accent-soft);
+    border: 1px solid var(--skill-accent-border);
+}
+
+div.article-skills-item-variant-language div.article-skills-item-title-left-column {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+div.article-skills-item-level-meter {
+    display: flex;
+    gap: 5px;
+    margin-top: 10px;
+    max-width: 180px;
+
+    span {
+        flex: 1;
+        height: 5px;
+        border-radius: 999px;
+        background-color: var(--skill-tile-border);
+    }
+
+    span.article-skills-item-level-meter-on {
+        background: linear-gradient(90deg, var(--theme-primary), color-mix(in srgb, var(--theme-primary) 70%, #ffb347));
+    }
 }

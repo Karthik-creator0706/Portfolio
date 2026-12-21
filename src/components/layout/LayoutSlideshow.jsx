@@ -21,6 +21,7 @@ function LayoutSlideshow({ sections, currentSection, previousSection }) {
             {sections.map((section, index) => (
                 <Section key={section.id}
                          section={section}
+                         index={index}
                          visible={section === currentSection}
                          shouldTransition={_shouldTransition(section)}/>
             ))}

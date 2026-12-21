@@ -63,7 +63,7 @@ function ArticleSkillsItems({ dataWrapper, selectedItemCategoryId }) {
                      initialVisibleItems={initialVisibleItemsCount}>
             {filteredItems.map((itemWrapper, key) => (
                 <ArticleSkillsItem itemWrapper={itemWrapper}
-                                   key={key}/>
+                                   key={itemWrapper.uniqueId}/>
             ))}
         </Collapsable>
     )
@@ -75,12 +75,17 @@ function ArticleSkillsItems({ dataWrapper, selectedItemCategoryId }) {
  * @constructor
  */
 function ArticleSkillsItem({ itemWrapper }) {
-    const avatarViewClass = itemWrapper.articleWrapper.settings.roundIcons ?
+    // Round icons are used for the Languages list (flags), which gets its own card layout.
+    const isLanguage = Boolean(itemWrapper.articleWrapper.settings.roundIcons)
+    const avatarViewClass = isLanguage ?
         `article-skills-item-avatar-round` :
-        ``
+        `article-skills-item-avatar-tile`
+    const variantClass = isLanguage ?
+        `article-skills-item-variant-language` :
+        `article-skills-item-variant-skill`
 
     return (
-        <div className={`article-skills-item`}>
+        <div className={`article-skills-item ${variantClass}`}>
             <div className={`article-skills-item-avatar-wrapper`}>
                 <AvatarView src={itemWrapper.img}
                             faIcon={itemWrapper.faIconWithFallback}
@@ -112,9 +117,9 @@ function ArticleSkillsItemInfo({ itemWrapper }) {
 
     const level = itemWrapper.locales.level
     const description = itemWrapper.locales.text
-    const experienceTime = itemWrapper.dateStartDisplayAsExperienceTime
 
-    const displayLevel = utils.string.if(level, ` - ${level}`)
+    const isLanguage = Boolean(itemWrapper.articleWrapper.settings.roundIcons)
+    const levelSteps = isLanguage ? ArticleSkillsItemInfo.getLevelSteps(level) : null
     const hasPercentage = utils.number.isValidNumber(percentage)
 
     const progressStyle = {
@@ -124,7 +129,7 @@ function ArticleSkillsItemInfo({ itemWrapper }) {
 
     let descriptionClass = `text-3`
     if(percentage) descriptionClass = `text-2`
-    if(!experienceTime) descriptionClass += ` mt-1`
+    descriptionClass += ` mt-1`
 
     useEffect(() => {
         setAnimationPercentage(initialPercentage)
@@ -137,9 +142,9 @@ function ArticleSkillsItemInfo({ itemWrapper }) {
                     <span className={`article-skills-item-title-main`}
                           dangerouslySetInnerHTML={{__html: itemWrapper.locales.title || itemWrapper.placeholder}}/>
 
-                    {displayLevel && (
-                        <span className={`article-skills-item-title-suffix text-5`}
-                              dangerouslySetInnerHTML={{__html: displayLevel}}/>
+                    {level && (
+                        <span className={`article-skills-item-level-badge`}
+                              dangerouslySetInnerHTML={{__html: level}}/>
                     )}
                 </div>
 
@@ -165,18 +170,42 @@ function ArticleSkillsItemInfo({ itemWrapper }) {
                 </div>
             )}
 
-            {experienceTime && (
-                <div className={`article-skills-item-experience text-2`}>
-                    <span dangerouslySetInnerHTML={{__html: experienceTime}}/>
-                </div>
-            )}
-
             {description && (
                 <div className={`article-skills-item-description ${descriptionClass}`}
                      dangerouslySetInnerHTML={{__html: itemWrapper.locales.text}}/>
             )}
+
+            {levelSteps && (
+                <div className={`article-skills-item-level-meter`}
+                     role={`img`}
+                     aria-label={`${level}: ${levelSteps} out of ${LEVEL_STEPS_TOTAL}`}>
+                    {Array.from({length: LEVEL_STEPS_TOTAL}, (_, index) => (
+                        <span key={index}
+                              className={index < levelSteps ? `article-skills-item-level-meter-on` : ``}/>
+                    ))}
+                </div>
+            )}
         </div>
     )
+}
+
+const LEVEL_STEPS_TOTAL = 5
+
+/**
+ * Maps a written language level ("Native", "Fluent"...) to a 1-5 meter. Unknown levels show no meter.
+ * @param {String} level
+ * @return {Number|null}
+ */
+ArticleSkillsItemInfo.getLevelSteps = (level) => {
+    const key = String(level || "").replace(/<[^>]*>/g, "").trim().toLowerCase()
+    const steps = {
+        native: 5, bilingual: 5,
+        fluent: 4, advanced: 4, professional: 4, proficient: 4,
+        intermediate: 3, conversational: 3,
+        basic: 2, elementary: 2,
+        beginner: 1,
+    }
+    return steps[key] || null
 }
 
 export default ArticleSkills

@@ -4,7 +4,13 @@ import {useConstants} from "/src/hooks/constants.js"
 import {Spinner} from "react-bootstrap"
 import {useUtils} from "/src/hooks/utils.js"
 
-function ImageView({ src, alt = "", className = "", id= null, hideSpinner = false, style = null, onStatus = null }) {
+/**
+ * @param {String} [loading] "lazy" (default) defers offscreen images until they are about to scroll into view;
+ *                           pass "eager" for images that are visible on first paint.
+ * @param {Number} [width]   Intrinsic size, when known, so the browser reserves the space and nothing shifts.
+ * @param {Number} [height]
+ */
+function ImageView({ src, alt = "", className = "", id= null, hideSpinner = false, style = null, onStatus = null, loading = "lazy", width = null, height = null }) {
     const [loadStatus, setLoadStatus] = useState(ImageView.LoadStatus.LOADING)
     const [loadedSrc, setLoadedSrc] = useState(null)
     const [errorSrc, setErrorSrc] = useState(null)
@@ -50,6 +56,9 @@ function ImageView({ src, alt = "", className = "", id= null, hideSpinner = fals
              style={style}>
             <ImageViewContainer src={src}
                                 alt={alt}
+                                loading={loading}
+                                width={width}
+                                height={height}
                                 visible={containerVisible}
                                 loadStatus={loadStatus}
                                 onLoad={_onLoad}
@@ -68,7 +77,7 @@ ImageView.LoadStatus = {
     ERROR: "error"
 }
 
-function ImageViewContainer({ src, alt, visible, loadStatus, onLoad, onError }) {
+function ImageViewContainer({ src, alt, loading, width, height, visible, loadStatus, onLoad, onError }) {
     const constants = useConstants()
     const utils = useUtils()
 
@@ -79,6 +88,10 @@ function ImageViewContainer({ src, alt, visible, loadStatus, onLoad, onError }) 
         <img className={`image-view-img ${visibleClass} ${constants.HTML_CLASSES.imageView} ${constants.HTML_CLASSES.imageView}-${loadStatus}`}
              src={resolvedSrc}
              alt={alt}
+             loading={loading}
+             width={width || undefined}
+             height={height || undefined}
+             decoding={`async`}
              onLoad={onLoad}
              onError={onError}/>
     )

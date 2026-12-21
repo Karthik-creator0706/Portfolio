@@ -178,12 +178,12 @@
                             {"href": "https://medium.com", "tooltipString": "open_website", "faIcon": "fa-brands fa-medium"}
                         ],
                         "screenshots": [
-                            "images/pictures/screenshot-demo-square-1.jpg",
-                            "images/pictures/screenshot-demo-square-2.jpg",
-                            "images/pictures/screenshot-demo-square-3.jpg",
-                            "images/pictures/screenshot-demo-square-4.jpg",
-                            "images/pictures/screenshot-demo-square-5.jpg",
-                            "images/pictures/screenshot-demo-square-6.jpg"
+                            "images/pictures/screenshot-demo-square-1.webp",
+                            "images/pictures/screenshot-demo-square-2.webp",
+                            "images/pictures/screenshot-demo-square-3.webp",
+                            "images/pictures/screenshot-demo-square-4.webp",
+                            "images/pictures/screenshot-demo-square-5.webp",
+                            "images/pictures/screenshot-demo-square-6.webp"
                         ],
                         "screenshotsAspectRatio": "1:1",
                         "youtubeVideo": "https://www.youtube.com/watch?v=RGTfS-48Gf0"
