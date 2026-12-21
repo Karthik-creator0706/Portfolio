@@ -52,6 +52,9 @@ const _isWeakDevice = () => {
 }
 
 const POSE_HERO = {x: 2.75, y: 0.05, z: 0, scale: 1.08}
+// On wide screens the About text leaves more room, so the stack sits a little further right.
+const POSE_HERO_WIDE = {x: 3.3, y: 0.05, z: 0, scale: 1.08}
+const HERO_WIDE_MIN_WIDTH = 1200
 const POSES_DESKTOP = [
     {x: 4.1, y: 1.0, z: -2.2, scale: 0.86},
     {x: -4.1, y: -0.7, z: -2.6, scale: 0.86},
@@ -64,7 +67,7 @@ const POSE_MOBILE = {x: 0, y: 0.4, z: -4.5, scale: 0.8}
 const _getPose = (sectionIndex, width) => {
     const isMobile = width < MOBILE_WIDTH
     if(sectionIndex <= 0)
-        return isMobile ? POSE_MOBILE_HERO : POSE_HERO
+        return isMobile ? POSE_MOBILE_HERO : (width >= HERO_WIDE_MIN_WIDTH ? POSE_HERO_WIDE : POSE_HERO)
     if(isMobile)
         return POSE_MOBILE
     return POSES_DESKTOP[(sectionIndex - 1) % POSES_DESKTOP.length]
